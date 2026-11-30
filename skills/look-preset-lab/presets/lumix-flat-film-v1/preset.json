@@ -21,42 +21,132 @@
   "tone": {
     "description": "L* 输入 → L* 输出；提黑位、压白点、中间调几乎不动",
     "points": [
-      [0, 8.0],
-      [3, 10.5],
-      [5, 12.5],
-      [10, 17.0],
-      [20, 25.5],
-      [35, 38.5],
-      [50, 51.5],
-      [65, 65.0],
-      [80, 77.0],
-      [90, 85.0],
-      [97, 90.0],
-      [100, 92.5]
+      [
+        0,
+        6.0
+      ],
+      [
+        3,
+        8.5
+      ],
+      [
+        5,
+        11.0
+      ],
+      [
+        10,
+        16.0
+      ],
+      [
+        20,
+        24.5
+      ],
+      [
+        35,
+        37.0
+      ],
+      [
+        50,
+        50.0
+      ],
+      [
+        65,
+        64.0
+      ],
+      [
+        80,
+        78.5
+      ],
+      [
+        90,
+        85.5
+      ],
+      [
+        97,
+        90.0
+      ],
+      [
+        100,
+        93.0
+      ]
     ]
   },
   "chroma": [
-    { "family": "green", "hue": 135, "width": 55, "gain": 0.80 },
-    { "family": "yellow", "hue": 95, "width": 45, "gain": 0.90 },
-    { "family": "red", "hue": 30, "width": 45, "gain": 0.90 },
-    { "family": "magenta", "hue": 330, "width": 45, "gain": 0.92 },
-    { "family": "blue", "hue": 290, "width": 50, "gain": 0.86 },
-    { "family": "cyan", "hue": 205, "width": 45, "gain": 0.84 }
+    {
+      "family": "green",
+      "hue": 135,
+      "width": 55,
+      "gain": 0.8
+    },
+    {
+      "family": "yellow",
+      "hue": 95,
+      "width": 45,
+      "gain": 0.9
+    },
+    {
+      "family": "red",
+      "hue": 30,
+      "width": 45,
+      "gain": 0.9
+    },
+    {
+      "family": "magenta",
+      "hue": 330,
+      "width": 45,
+      "gain": 0.92
+    },
+    {
+      "family": "blue",
+      "hue": 290,
+      "width": 50,
+      "gain": 0.86
+    },
+    {
+      "family": "cyan",
+      "hue": 205,
+      "width": 45,
+      "gain": 0.84
+    }
   ],
   "hue": [
-    { "family": "green", "hue": 135, "width": 50, "shift": -7.0 },
-    { "family": "yellow", "hue": 95, "width": 40, "shift": -3.0 },
-    { "family": "blue", "hue": 290, "width": 45, "shift": -4.0 }
+    {
+      "family": "green",
+      "hue": 135,
+      "width": 50,
+      "shift": -7.0
+    },
+    {
+      "family": "yellow",
+      "hue": 95,
+      "width": 40,
+      "shift": -3.0
+    },
+    {
+      "family": "blue",
+      "hue": 290,
+      "width": 45,
+      "shift": -4.0
+    }
   ],
   "split": {
-    "shadow": [-1.4, 2.8],
-    "highlight": [0.8, 2.0],
+    "shadow": [
+      -1.4,
+      2.8
+    ],
+    "highlight": [
+      0.8,
+      2.0
+    ],
     "shadow_start": 8,
     "shadow_end": 42,
     "highlight_start": 70,
     "highlight_end": 96
   },
-  "extremes_chroma": { "shadow": 0.96, "highlight": 0.92 },
+  "extremes_chroma": {
+    "shadow": 0.96,
+    "highlight": 0.92
+  },
   "target_signature": {
     "note": "9 张样片的实测均值，用作验收参考带",
     "luma_p1": 18.7,

@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "updated": "2026-11-30",
+  "note": "Look 预设库索引。新增预设只追加，不覆盖已 frozen 的条目；同 intent 的第二代用 <id>-v2。",
+  "presets": [
+    {
+      "id": "lumix-flat-film-v1",
+      "name": "Lumix Flat Film v1 · 佳能适配",
+      "version": "1.0.0",
+      "status": "frozen",
+      "intent": "去数码感的低饱和胶片底：提黑位、压白点、绿偏黄、暗部绿黄、高光暖",
+      "target": ["canon-r6", "canon-r5", "post-any"],
+      "source_kind": "reverse-engineered",
+      "source_ref": "摄影师孙瑜 松下 S5M2 样片 9 张（平直 + 自制 LUT）",
+      "strength": 0.9,
+      "palette": ["低饱和", "哑光黑位", "黄绿", "暖高光"],
+      "files": {
+        "preset": "presets/lumix-flat-film-v1/preset.json",
+        "cube_33": "presets/lumix-flat-film-v1/canon-neutral-33.cube",
+        "cube_17": "presets/lumix-flat-film-v1/canon-neutral-17.cube",
+        "signature_card": "presets/lumix-flat-film-v1/signature-card.png",
+        "pse_recipe": "presets/lumix-flat-film-v1/canon-pse-recipe.md",
+        "camera_menu": "presets/lumix-flat-film-v1/canon-r6-menu.md"
+      },
+      "target_signature": {
+        "luma_p1": 18.7,
+        "luma_p5": 32.7,
+        "luma_p50": 120.0,
+        "luma_p95": 188.9,
+        "luma_p99": 210.8,
+        "mean_chroma_lab": 14.1,
+        "shadow_a": -3.4,
+        "shadow_b": 3.9,
+        "highlight_a": 0.9,
+        "highlight_b": 3.3,
+        "green_hue_hsv": 106
+      },
+      "notes": "官方 LUT 未公开，本预设由样片色调统计反推，不是原文件拷贝；佳能机内为参数化近似，相似度上限约 75–85%。"
+    }
+  ]
+}

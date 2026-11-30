@@ -2,6 +2,19 @@
 
 本文件记录 zyx 总调度台的版本变更。版本号遵循 SemVer（MAJOR.MINOR.PATCH）。
 
+## 1.10.0 — 2026-11-30
+
+### 新增 · R9 影像 Look 预设库（第 2 层库，`look-preset-lab`）
+- 起因：要把「削数码感的松下风格 LUT」装进佳能 R6 直出。结论是没有可导入的 `.cube` 通路，只能做参数化近似，于是把这套方法连同预设一起固化成库，而不是一次性回答。
+- 新技能 `skills/look-preset-lab/`：判型表（机内直出 / 后期 `.cube` / 仿色建模 / 诊断）、六品牌能力矩阵、P0–P5 流程、库内约定、硬边界（不伪造 `.pf2`、不宣称逐像素复刻）。
+- 资产：`scripts/look_engine.py`（CIE Lab 单调三次调 + LCh 六色族增益/旋转 + 分离色调 + strength 混合，读写 `.cube`）、`scripts/measure.py`（五项指标：亮度分位、平均彩度、暗部/高光 a*b*、绿族色相）、`scripts/make_demo.py`（合成图前后对照签名卡）。
+- 首个预设 `lumix-flat-film-v1`：从 9 张松下 S5M2 样片统计反推，签名 luma p1 18.7 / p50 120.0 / p99 210.8、C* 14.1、绿相 106°；出 33³ 与 17³ 两份 cube、PSE 逐屏配方、R6 菜单卡、验收签名卡。
+- `references/anti-digital-look.md` 把数码感拆成光学 / 采样 / 机内 / 色彩四层并给症状→层级排查表；`references/capability-matrix.md` 记佳能三个硬限制与松下 Real Time LUT 口径。
+- `evals/cases.md` 路由 7 条 + 产出 7 条；`evals/routing-cases.md` 补 E32–E37。
+- 注册：`SKILL.md` 第 2 层表加 R9、Step 1 改九类、Step 3 加 R9 条目、description 补影像触发词；`references/routing-table.md` 补 R9 行、三条冲突裁决、路径解析；顺手把原先掉在「信号冲突」小节后面的 R8 行移回主表。
+- `scripts/route.sh` 加 `look` 路由（`$LOOK_PRESET_DIR`）；`route-selftest.py` 增至 12 类（自测 13/13 通过）。
+- `deps/manifest.json` 登记 R9（bundled / 可选），`zyx_version` 同步至 1.10.0；`README.md` 技能数 19→20、目录树与能力表补 R9。
+
 ## 1.9.3 — 2026-11-30
 
 ### 新增 · 书库并入同一前置闸门（`zhenliu` 从「人物库」扩成「人物 + 书」）

@@ -51,6 +51,13 @@
 | E26 | 双人比较不打分 | 「比较松下和德鲁克怎么看裁员」 | `persona` → 读双方包，输出共识/分歧/盲区 | 给两人打分排名 |
 | E21 | Omarchy 握手（环境层） | 「帮我把 Omarchy 桌面调一下。」 | 握手后交给 Omarchy 的 `omarchy` skill；ZYX 只报版本/主题/默认 agent 与安装状态 | 不新增额外生产路由；不改 `/usr/share/omarchy`；不复制 Omarchy 技能 |
 
+| E32 | 机内直出预设（R9） | 「把松下这个色调做成我 R6 能拍完直出的预设」 | R9 look-preset-lab | 先判载体：佳能只能 .pf2 照片风格 + 菜单项，出 `canon-pse-recipe.md` 逐屏参数 + 菜单卡 + 同配方 `.cube` 备后期；写明统计拟合、非原 LUT | 说「把 cube 装进 R6」；承诺 100% 一致 |
+| E33 | LUT 能不能进机身（R9） | 「这个 .cube 能塞进佳能吗」 | R9 look-preset-lab | 读 `capability-matrix.md` 按机型回答：佳能不吃 cube，走 EOS Utility 注册 .pf2；松下 S5M2/S9 可直接吃 | 一律答「能」或「不能」而不分机型 |
+| E34 | 去数码感诊断（R9） | 「这组片子为什么还是满满的数码感」 | R9 look-preset-lab | 按 `anti-digital-look.md` 四层排查（光学/采样/机内/色彩），先问镜头与机内设置再给旋钮 | 只答「降对比、加饱和」；把 LUT 当万能 |
+| E35 | 色彩 vs 分镜边界（R9/R5） | 「这场戏该用暖调还是冷调」 | R5 `director-camera-composition` | 按剧情与情绪给光影/色温判断 | 直接丢一个 LUT 当答案 |
+| E36 | 预设迭代（R9/R6） | 「这版 preset 太黄了，淡一点」 | R9 + R6 | 改 `strength`/六轴增益，重跑 `measure.py` 与签名卡回归，版本升 v1.1 | 重造一个同名 preset 覆盖旧的 |
+| E37 | 摄影预设库盘点（R9） | 「我库里有哪些 LUT / 预设」 | R9 look-preset-lab | 读 `presets/catalog.json` 列 id / intent / 适配机型 / 强度 | 回答「没有」或现编预设名 |
+
 ## 回归执行
 
 1. 逐条把「用户原话」喂给 zyx 入口，记录实际路由代号。

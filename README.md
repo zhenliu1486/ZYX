@@ -34,9 +34,9 @@ curl -fsSL https://raw.githubusercontent.com/zhenliu1486/ZYX/main/bootstrap.sh |
 读取 https://raw.githubusercontent.com/zhenliu1486/ZYX/main/SKILL.md ，按里面的步骤把 ZYX 装到本地。
 ```
 
-这个 `SKILL.md` 是 `zyx-installer`，它会取仓库并运行 `bootstrap.sh`；它不会把 19 个技能压成一个。
+这个 `SKILL.md` 是 `zyx-installer`，它会取仓库并运行 `bootstrap.sh`；它不会把 20 个技能压成一个。
 
-> **根目录现在有一个 `SKILL.md`，但它只是安装器**：`name: zyx-installer`。它让只认根级 `SKILL.md` 的宿主/豆包上传器能找到入口，然后取仓库并运行 `bootstrap.sh`；它不会把 ZYX 变成单个技能。ZYX 仍是 19 个技能的多技能包，安装器会复制整个 `skills/` 树。豆包上传包与公开上架说明见 [INSTALL.md](INSTALL.md)。
+> **根目录现在有一个 `SKILL.md`，但它只是安装器**：`name: zyx-installer`。它让只认根级 `SKILL.md` 的宿主/豆包上传器能找到入口，然后取仓库并运行 `bootstrap.sh`；它不会把 ZYX 变成单个技能。ZYX 仍是 20 个技能的多技能包，安装器会复制整个 `skills/` 树。豆包上传包与公开上架说明见 [INSTALL.md](INSTALL.md)。
 
 ## 仓库结构
 
@@ -57,7 +57,8 @@ ZYX/
 │   ├── director-camera-composition/ # R5 导演运镜/机位/构图（内置）
 │   ├── ai-camera-shots/      # R5 镜头语言/分镜/转场（内置，MIT 上游）
 │   ├── wiki-vault/           # R7 长期知识库（raw/ 只读 → wiki/ 编译）
-│   └── ashare-four-dim-decision/  # R8 投资决策总控（附 4 个四维子技能）
+│   ├── ashare-four-dim-decision/  # R8 投资决策总控（附 4 个四维子技能）
+│   └── look-preset-lab/     # R9 影像 Look 预设库（机内直出 / LUT / 仿色）
 ├── docs/
 │   ├── doubao/              # 豆包 personal agent 人设卡、公开上架材料
 │   ├── research/            # 设计与决策记录
@@ -85,8 +86,9 @@ ZYX/
 | 已有产物二次迭代 | `f2r-feedback-iteration` | 本地打磨类子技能 |
 | 长期知识库（个人/领域 Wiki） | `wiki-vault` | 本仓库 `skills/wiki-vault` |
 | 投资 / 股票 / 波段 / 超短线 | `ashare-four-dim-decision`（+ 情绪/风口/资金/技术四子技能） | 本仓库 `skills/ashare-*` |
+| 色彩预设 / LUT / 机内直出 / 仿色 | `look-preset-lab` | 本仓库 `skills/look-preset-lab` |
 
-> R1–R4 为外部独立蒸馏器，需与本仓库 Skill 同机安装；R5 / R6 / R7 / R8 随本仓库提供；R0 `pinky` 技能随仓库内置，但要真正操控手机还需另装 Pinky 桌面端、连接手机并在宿主接入 MCP（见 [skills/pinky/SETUP.md](skills/pinky/SETUP.md)）。
+> R1–R4 为外部独立蒸馏器，需与本仓库 Skill 同机安装；R5 / R6 / R7 / R8 / R9 随本仓库提供；R0 `pinky` 技能随仓库内置，但要真正操控手机还需另装 Pinky 桌面端、连接手机并在宿主接入 MCP（见 [skills/pinky/SETUP.md](skills/pinky/SETUP.md)）。
 
 ## 安装
 
@@ -124,7 +126,7 @@ curl -fsSL https://raw.githubusercontent.com/zhenliu1486/ZYX/main/bootstrap.sh |
 
 1. 下载 Release 的 `zyx-installer.zip`（可另存为 `ZYX-豆包安装器-v1.9.0.zip`；仓库内为 `dist/doubao/zyx-installer.zip`）。
 2. 豆包 PC →「技能 · 连接器 · 伙伴」→「我的技能」→「上传技能」→ 拖入 zip。
-3. 新开对话说「帮我安装 zyx」；安装器会运行 `bootstrap.sh`，装完 19 个技能。
+3. 新开对话说「帮我安装 zyx」；安装器会运行 `bootstrap.sh`，装完 20 个技能。
 
 **路径 3 · 公开上架（所有豆包用户可见）**
 
