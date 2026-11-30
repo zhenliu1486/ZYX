@@ -5,7 +5,7 @@ license: MIT
 compatibility: 兼容 Claude Code / Codex / OpenClaw / Hermes / Kiro / Cline 等 Agent Skills 标准宿主；引用外部蒸馏器路径，需与它们同机安装；R0 手机操作另需 Pinky 桌面端与 MCP。
 metadata:
   author: "ZYX"
-  version: "1.9.1"
+  version: "1.9.2"
   layer: "1-router"
   schema: "agentskills.io"
 allowed-tools: Read, Write, Edit, Bash, WebSearch, WebFetch
@@ -22,7 +22,8 @@ zyx/                                  # 第 1 层：入口路由（本目录，�
 ├── SKILL.md                          #   判断原料类型 → 转发 → 收口产物
 ├── references/
 │   ├── routing-table.md               #   八类原料 + R0 手机工具层的判定信号与分流规则
-│   └── artifact-layout.md            #   产物目录命名与回传规范（与 shared/artifacts 对齐）
+│   ├── artifact-layout.md            #   产物目录命名与回传规范（与 shared/artifacts 对齐）
+│   └── session-naming.md              #   会话侧栏标题命名格式、时间取值与越界边界
 ├── deps/
 │   └── manifest.json                 #   依赖声明清单（来源/安装命令/必需可选/子技能归属），doctor/updater/install 共用
 ├── scripts/
@@ -104,6 +105,10 @@ zyx/                                  # 第 1 层：入口路由（本目录，�
 
 ### Step 5 · 收口产物并回传桌面
 产物先落到本机桌面产物根目录，**按生成它的 Skill 名分一级子目录**（知识库落 `wiki/<slug>/`，库内自带 raw/ 与 wiki/）（规则见 `references/artifact-layout.md` 与 `shared/artifacts/convention.md`）。全部产物就位后，zyx 统一汇总路径清单回传给用户：每个产物标注来源蒸馏器、版本、校验状态与所在目录。回传前按 `shared/quality/qa-audit.md` 做一次交付前核对；视觉产物还要跑 `look.py` 并 Read `look.png`，没有看过的图不算验收通过。
+
+### Step 6 · 会话标题命名（会话级元数据，不进 R1–R8 路由）
+
+接到或新建会话时，按 `references/session-naming.md` 把侧栏标题规范为 `YYYY-MM-DD HH:mm｜主题·用途`（Asia/Shanghai，24 小时制）：已合规标题保留原时间不刷新；时间与主题不可核实不得编造；只改标题，不发消息、不动其他会话、不改归档与项目归属。当前环境无改名接口时，输出可复制标题并说明状态，不假装已改名。
 
 ## 3. 边界（zyx 不做什么）
 
