@@ -23,10 +23,10 @@ resolve() { # $1=目录名  $2=环境变量名
 
 case "$TARGET" in
   book)
-    echo "路由 → R1·库 zhenliu 书库（先查书库：命中读 frames，未命中转 R3 仓颉拆书后回库）"
+    echo "路由 → R1·库 zhenliu 书库（先查书库：命中读 books/<id>，未命中转 R3 仓颉拆书后回库）"
     p="$(resolve zhenliu ZHENLIU_DIR)" || { echo "未检测到 zhenliu 书库，请先安装：git clone https://github.com/zhenliu1486/zhenliu && cd zhenliu && bash scripts/install.sh" >&2; exit 2; }
     echo "$p"
-    echo "衔接：书在 books/<id>/SKILL.md；depth:r3 按问题选一张卡；不扮演作者"
+    echo "衔接：书在 zhenliu/books/<id>/SKILL.md；depth:r3 按问题选一张卡；不扮演作者"
     ;;
   persona)
     echo "路由 → R1·库 zhenliu 人物库（先查库：命中读人物包，未命中转 R1 女娲造完回库）"
