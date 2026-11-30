@@ -112,8 +112,9 @@ for src in "$SKILLS_SRC"/*/; do
 
   backup_parent=""
   if [ ! -f "$STAGE/SKILL.md" ]; then
-    echo "  ❌ $name 缺少 SKILL.md，跳过安装" >&2
-    rm -rf "$STAGE"; STAGE=""; exit 1
+    # 不是 Skill 的目录（资源包、实验稿）不该阻断整轮安装：跳过并提示，继续装后面的
+    echo "  ⚠ $name 没有 SKILL.md，按非 Skill 跳过" >&2
+    rm -rf "$STAGE"; STAGE=""; continue
   fi
 
   if [ -e "$dest" ]; then
