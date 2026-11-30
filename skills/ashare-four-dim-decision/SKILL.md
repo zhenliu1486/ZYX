@@ -103,7 +103,7 @@ description: A 股 2-4 周波段的四维综合决策引擎，把情绪偏好、
 | 55-60 | 极小仓观察 | 15% |
 | <55 | 空仓等待 | 0% |
 
-**一致性系数（乘子）**：任一维度 <40 → ×0.85；两个及以上 <40 → ×0.75 并降一档；四维极差 >35 → ×0.90；四维全部 ≥60 → 不打折（共振）。
+**一致性系数（乘子）**：任一维度 <40 → ×0.85；两个及以上 <40 → ×0.75 并降一档；四维极差 >35 → ×0.90；四维全部 ≥60 → 不打折（共振）；但情绪分 ≥85 时属**顶部共振**，不打折也按顶部信号处理，不得据此加仓（R-07）。
 
 **组合约束**（与总仓位上限制取小）：单票 ≤20%；同题材合计 ≤40%；单一风口占比 ≤总仓 60%；剩余现金 ≥30%（防守缓冲）。
 
@@ -215,4 +215,4 @@ description: A 股 2-4 周波段的四维综合决策引擎，把情绪偏好、
 - 单笔金额 <3000 元不得开仓；本金 <2 万不得打板/接力（费用与整手约束，见 `references/capital-survival.md`）。
 - 本 Skill 输出研究性操作框架与纪律，不构成投资建议；实盘由用户自行决策并承担风险。
 
-权重表与状态判别的完整说明见 `references/weight-matrix.md`；交易时段与盘口细则见 `references/execution-timeline.md`；失败案例与由案例提炼的硬规则见 `references/failure-cases.md`；资金规模与生存法则见 `references/capital-survival.md`；可买性与撮合机制见 `references/buyability-and-matching.md`；打分用 `scripts/score.py`。
+权重表与状态判别的完整说明见 `references/weight-matrix.md`；交易时段与盘口细则见 `references/execution-timeline.md`；失败案例与由案例提炼的硬规则见 `references/failure-cases.md`；资金规模与生存法则见 `references/capital-survival.md`；可买性与撮合机制见 `references/buyability-and-matching.md`；打分用 `scripts/score.py`（`--overheated` 触发闸门 2，`--locked-limit-up` 触发闸门 6，`--event-driven` 触发闸门 7）。

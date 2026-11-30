@@ -69,7 +69,10 @@ def consistency(scores):
         m *= 0.90
         notes.append(f"四维分歧过大（极差 {spread:.0f}），打 0.90 折")
     if len(high) == 4:
-        notes.append("四维共振（全部 ≥60），不打折")
+        if scores["sent"] >= 85:
+            notes.append("顶部共振（全部 ≥60 但情绪 ≥85）：不打折，但按顶部信号处理，不得据此加仓（R-07）")
+        else:
+            notes.append("四维共振（全部 ≥60），不打折")
     return m, notes
 
 
@@ -86,6 +89,8 @@ def main():
     p.add_argument("--json", action="store_true")
     p.add_argument("--locked-limit-up", action="store_true",
                    help="闸门6：候选标的前一交易日为一字板（开=高=低=收=涨停价、换手<2%%），本轮作废")
+    p.add_argument("--overheated", action="store_true",
+                   help="闸门2：情绪分>88 且处于连板高位（追高环境），总仓位强制 0，只给观察清单")
     p.add_argument("--event-driven", action="store_true",
                    help="闸门7：候选标的处于摘帽/复牌/异常波动/近5日两次以上龙虎榜期间，仓位上限 10%%")
     a = p.parse_args()
@@ -114,6 +119,9 @@ def main():
         cap = min(cap, 10)
         action = action + "（事件驱动，仓位上限 10%）"
         gate_notes.append("闸门7 事件驱动：仓位上限 10%；1000 元级资金等同不参与")
+    if a.overheated:
+        action, cap = "过热区：只观察，不给价位（闸门2）", 0
+        gate_notes.append("闸门2 情绪过热：情绪>88 且连板高位，结论卡须写「本轮无价位，仅观察」（R-09）")
     if a.locked_limit_up:
         action, cap = "标的本轮作废（前一日一字板，不可买）", 0
         gate_notes.append("闸门6 可买性：一字板买不到，移出本轮候选池，不给买点")

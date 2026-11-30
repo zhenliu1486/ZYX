@@ -233,7 +233,7 @@
       "parent": null,
       "url": null,
       "install": "随 ZYX 仓库内置，安装器自动复制",
-      "notes": "四维加权总控：资格预筛（代码三向核对/事件扫描/一字板可买性/流动性/连板位置）→ 资金规模适配（单笔≥3000元、单笔风险≤2%、整手约束、本金<2万禁打板）→ 状态判权重 → 一致性校验（共振需位置校验：情绪≥85 按顶部处理）→ 七道闸门 → 仓位映射 → 到日到时段执行方案；闸门命中只出观察清单不给价位；score.py 支持 --locked-limit-up / --event-driven；references 含 failure-cases（FC-001/FC-002）、capital-survival、buyability-and-matching。"
+      "notes": "四维加权总控：资格预筛（代码三向核对/事件扫描/一字板可买性/流动性/连板位置）→ 资金规模适配（单笔≥3000元、单笔风险≤2%、整手约束、本金<2万禁打板）→ 状态判权重 → 一致性校验（共振需位置校验：情绪≥85 按顶部处理）→ 七道闸门 → 仓位映射 → 到日到时段执行方案；闸门命中只出观察清单不给价位；score.py 支持 --overheated（闸门2）/ --locked-limit-up（闸门6）/ --event-driven（闸门7），并对情绪≥85 的四维共振标注「顶部共振」；references 含 failure-cases（FC-001/FC-002）、capital-survival、buyability-and-matching。"
     },
     {
       "id": "R8-sentiment",
