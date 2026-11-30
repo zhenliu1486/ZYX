@@ -18,6 +18,7 @@ ROUTE = HERE / "route.sh"
 CASES = [
     ("phone", "pinky", "PINKY_SKILL_DIR"),
     ("persona", "zhenliu", "ZHENLIU_DIR"),
+    ("book", "zhenliu", "ZHENLIU_DIR"),
     ("person", "nuwa-skill", "NUWA_SKILL_DIR"),
     ("industry", "master-skill", "MASTER_SKILL_DIR"),
     ("content", "cangjie-skill", "CANGJIE_SKILL_DIR"),
@@ -36,7 +37,7 @@ def main() -> int:
         root = Path(tmp)
         for route, skill_dir, env_name in CASES:
             target = root / env_name / skill_dir
-            target.mkdir(parents=True)
+            target.mkdir(parents=True, exist_ok=True)  # persona / book 共用同一目录
             (target / "SKILL.md").write_text("# fake\n", encoding="utf-8")
             env = os.environ.copy()
             env[env_name] = str(target)
