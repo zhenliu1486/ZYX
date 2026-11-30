@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "zyx_version": "1.10.0",
+  "zyx_version": "1.12.0",
   "description": "ZYX 路由调度台的依赖声明清单。doctor / updater / install 脚本统一从本文件读取，不在脚本里硬编码依赖清单。",
   "host_dirs": [
     "$HOME/.claude/skills",
@@ -288,7 +288,20 @@
       "parent": null,
       "url": null,
       "install": "随 ZYX 仓库内置，安装器自动复制",
-      "notes": "机内直出配方 + .cube 生成 + 五项指标验收。脚本需 Python 3.9+ 与 numpy/Pillow；写佳能机身另需 EOS Utility 与 Picture Style Editor（PSE）。不生成 .pf2 二进制。"
+      "notes": "机内直出配方 + .cube 生成 + 五项指标验收。脚本需 Python 3.9+ 与 numpy/Pillow；写佳能机身另需 EOS Utility 与 Picture Style Editor（PSE）。不生成 .pf2 二进制。 预设素材（.cube / PSE 配方 / R6 菜单卡 / 签名卡）不随技能安装，存放在仓库 assets/canon-r6-look/（用户资产）。",
+      "mirror": {
+        "from": "assets/canon-r6-look",
+        "to": "presets",
+        "note": "素材是用户资产，放仓库 assets/；安装时镜像进技能目录供运行时读"
+      }
+    }
+  ],
+  "retired": [
+    {
+      "dir": "persona-hub",
+      "replaced_by": "zhenliu",
+      "since": "1.9.0",
+      "note": "人物库改名 zhenliu 后的旧目录；触发词与 zhenliu 完全相同，共存会互抢路由。安装器会自动移出并备份。"
     }
   ]
 }

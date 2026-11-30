@@ -16,6 +16,13 @@ allowed-tools: Read, Write, Edit, Bash
 > 把"这张照片/这版片子的颜色"变成可复现的预设：先判目标载体（机内直出 / 后期 LUT / 现场监看），再从库里取或新建一条 preset，最后用五项指标验收。
 > 本 skill 自带可执行的色彩引擎与验收脚本，不靠"看着差不多"交付。
 
+## 0. 素材与技能分家（先知道东西在哪）
+
+- **技能（本目录）**：判型、能力矩阵、P0–P5 流程、诊断、色彩引擎与验收脚本——随 ZYX 安装，可复用。
+- **素材（用户资产）**：预设目录、`.cube`、PSE 配方、R6 菜单卡、签名卡与 catalog，存放在仓库根的用户资产区（canon-r6-look），不进技能源码。
+- **运行时怎么找**：`$CANON_LOOK_DIR` 优先；否则用本目录的 `presets/`（安装时由素材镜像而来）；都没有就用 `preset.json` 里的数值重新生成。
+- **都找不到时不要编**：按需重建 `.cube`，并说明「配方来自素材库，本机未挂载」。
+
 ## 1. 先判型：用户要的是哪一种（30 秒）
 
 | 用户说 | 真实诉求 | 走法 |
@@ -47,18 +54,18 @@ allowed-tools: Read, Write, Edit, Bash
 缺参考素材时不得凭空造"胶片感"，先要一张图或明确风格词（低饱和 / 提黑位 / 绿偏黄 / 冷调）。
 
 ### P1 · 查库
-读 `presets/catalog.json`，按 `intent` 与 `target` 匹配。
+读 `$CANON_LOOK_DIR/catalog.json`（未设置时读本目录 `presets/catalog.json`），按 `intent` 与 `target` 匹配。
 命中即用，不重做；需要改就走 P5 新建版本，不覆盖已冻结的 preset。
 
 ### P2 · 建模（没有现成 preset 时）
 1. 量化参考：`python3 scripts/measure.py images <参考图目录>`，拿到五项指标与绿相。
 2. 写 `preset.json`：色调控制点、六族彩度增益、色相旋转、分离色调、强度。
-3. 生成：`python3 scripts/look_engine.py <preset.json> --size 33 --out <id>/canon-neutral-33.cube`
+3. 生成：`python3 scripts/look_engine.py <preset.json> --size 33 --out $CANON_LOOK_DIR/<id>/canon-neutral-33.cube`
 4. 看签名：`python3 scripts/measure.py signature <cube>`，确认黑位/白点/彩度/色相落在目标带。
 5. 出签名卡：`python3 scripts/make_demo.py --cube <cube> --out <id>/signature-card.png`，**必须 Read 这张图**确认没有断层、偏色、肤色发灰。
 
 ### P3 · 落到机身（佳能）
-按 `presets/<id>/canon-pse-recipe.md` 在 PSE 里逐项填参数，存 `.pf2`；用 EOS Utility 注册到用户定义槽；再按 `canon-r6-menu.md` 配清晰度、白平衡偏移、DLO、C1。
+按 `$CANON_LOOK_DIR/<id>/canon-pse-recipe.md` 在 PSE 里逐项填参数，存 `.pf2`；用 EOS Utility 注册到用户定义槽；再按同目录 `canon-r6-menu.md` 配清晰度、白平衡偏移、DLO、C1。
 **不生成 .pf2 二进制**：该格式为佳能私有，手工伪造的 .pf2 可能被机身拒绝或写入异常。PSE 存盘是唯一可靠路径。
 
 ### P4 · 验收（不许跳过）
@@ -69,7 +76,7 @@ python3 scripts/measure.py check <before目录> <after目录>
 五项指标进带 + 肉眼看并排图，才算完成。指标定义与容差见 `references/anti-digital-look.md`。
 
 ### P5 · 入库
-复制 preset 目录，改 `id/version`，在 `presets/catalog.json` 增加一条，保留旧版不删。
+在素材库里复制 preset 目录，改 `id/version`，在 `$CANON_LOOK_DIR/catalog.json` 增加一条，保留旧版不删（素材不进技能包）。
 同一 intent 出现第二代时，用 `id-v2` 而非覆盖。
 
 ## 4. 色彩引擎口径（脚本已实现，改参数不用改代码）
@@ -84,7 +91,7 @@ python3 scripts/measure.py check <before目录> <after目录>
 
 ## 5. 库内约定
 
-- 目录：`presets/<id>/`，必含 `preset.json`、`canon-neutral-33.cube`、`signature-card.png`；有机内版再加 `canon-pse-recipe.md`、`canon-r6-menu.md`。
+- 目录：`$CANON_LOOK_DIR/<id>/`，必含 `preset.json`、`canon-neutral-33.cube`、`signature-card.png`；有机内版再加 `canon-pse-recipe.md`、`canon-r6-menu.md`。
 - `preset.json` 必填：`id`、`name`、`version`、`status`、`source`、`input_assumption`、`tone`、`chroma`、`hue`、`split`、`strength`。
 - `source.kind`：`reference-fit`（按参考图拟合）/ `reverse-engineered`（按统计反推）/ `original`（原创）。
 - `status`：`draft` / `frozen`。`frozen` 不许原地改，改动走新版本。

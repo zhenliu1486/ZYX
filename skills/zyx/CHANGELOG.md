@@ -2,6 +2,32 @@
 
 本文件记录 zyx 总调度台的版本变更。版本号遵循 SemVer（MAJOR.MINOR.PATCH）。
 
+## 1.12.0 — 2026-11-30
+
+### 加固 · 交付一致性：清单是唯一事实源，漂移自动暴露
+起因是同一批交付里同时出现四种漂移：仓库 1.9.1 / 远端 1.9.1 / 安装副本 1.9.2 / 七个宿主停在更早版本；旧目录 `persona-hub` 复活与 `zhenliu` 抢触发词；书库已扩到 30 本但路由表仍写「人物库」。
+
+- **安装器改为清单驱动**：装哪些由 `deps/manifest.json` 的 bundled 清单决定，不再扫 `skills/*/` 猜技能。清单登记的目录缺失或缺 `SKILL.md` 才报错，且记账后继续装其余技能，不再一条坏目录中断整轮（此前 `look-preset-lab` 缺入口导致排在后面的 `pinky` / `video-studio` / `zyx` 从未更新）。
+- **默认装到全部已有宿主目录**：只更新第一个宿主会留下其余停在旧版（实测 8 个宿主 7 个落后）。`--dir` 仍可只装一个。
+- **退役目录自动清理**：`manifest.retired` 登记旧名字（首个为 `persona-hub`），安装时移出并备份，不再靠人工记得删。
+- **版本单一事实源**：`scripts/check-versions.py` 以 `SKILL.md` 的 `metadata.version` 为准，校验清单、CHANGELOG、安装副本、清单登记技能是否齐全、目录名与 frontmatter `name` 是否一致。
+- **漂移检测**：`scripts/drift-check.py` 逐宿主比对仓库与安装副本，区分「仓库较新→重装」「安装副本较新→先回搬」「未安装」，并检出退役目录残留与同名技能重复。
+- **一键体检**：`scripts/verify-all.sh` 把版本、清单、漂移、路由自测、doctor、zhenliu 结构体检串成一条命令，末尾给通过/失败项。
+- `doctor.sh` 新增「清单与版本一致性」一节，装完即可看到版本是否对齐。
+- **R9 素材与技能分家**：预设、`.cube`、PSE 配方、R6 菜单卡、签名卡移到仓库 `assets/canon-r6-look/`（用户资产，不再藏在技能包里）；`manifest` 新增 `mirror`，安装时镜像进 `look-preset-lab/presets/` 供运行时直接读，漂移检测跳过镜像目录。
+- `sync-hosts.sh` 收成 `install.sh` 的兼容壳，宿主清单与安装逻辑只保留一份。
+
+## 1.11.0 — 2026-11-30
+
+### 新增 · R10 资源库 `library/`（网站收藏：查清单 / 加条目，不委派）
+- 新增 `library/`：`README.md`（库说明、分类索引、条目写法、维护规范）、`catalog.json`（结构化索引：分类/站点/标签/入库日期）、`sites/photography.md`（摄影网站库）。
+- 摄影库首期收录 10 个站，按四组归档：作品社区（CNU 视觉联盟、500px 摄影社区国内站、图虫）、免费图库（Unsplash、Pexels）、媒体资讯（中国国家地理网、中国摄影网）、奖项与机构（IPPAWARDS、Magnum Photos、Art Partner）。每条写清域名、定位、什么时候用、访问与授权提示，附场景速查表与版权注意。
+- `SKILL.md`：目录树加 `library/`；第 2 层表加 R10 行；Step 1 增资源库判断（不进原料分流）；Step 3 增 R10 执行口径（先读 `catalog.json` 给总览，再读分类文件）；边界补「只存入口与说明，不抓取、不镜像、不存图片副本」；description 补资源类触发词。
+- `references/routing-table.md`：标题改「十类原料 + R0」；新增 R10 判定行与小节（4 类原话 → 4 种去向 + 4 条裁决）；补 2 条冲突裁决（收藏网站 vs 知识库 / 收藏网站 vs 色彩预设）；衔接段补「资源库 → 知识库 / 预设库」；路径表补 R10；Omarchy 例外改 R1–R10。
+- `scripts/route.sh` 新增 `library` 路由（指向 `<zyx>/library`，无需环境变量与路径解析）；`route-selftest.py` 增 library 断言，14/14 通过。
+- `evals/routing-cases.md` 补 E38（查摄影网站库）、E39（加站入库）。
+- 边界：library 是 zyx 自身数据目录，不登记为外部依赖；`deps/manifest.json` 仅把 `zyx_version` 升至 1.11.0。
+
 ## 1.10.0 — 2026-11-30
 
 ### 新增 · R9 影像 Look 预设库（第 2 层库，`look-preset-lab`）

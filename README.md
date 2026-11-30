@@ -1,6 +1,6 @@
 # ZYX · Agent Skill 总调度台
 
-一个薄壳路由入口 Skill：判断原料属于「人 / 行业 / 长内容 / 当下问题 / 内容生产 / 产物迭代 / 长期知识库 / 投资决策」，转发给对应独立 Skill，统一收口产物；另外提供 R0 手机操作工具层（Pinky，可选）。被转发的蒸馏器保持独立、各自追上游 git 更新；公共校验、质检、可信度、产物规范与 Darwin 式压测抽成 `shared/` 共享底座。
+一个薄壳路由入口 Skill：判断原料属于「人 / 行业 / 长内容 / 当下问题 / 内容生产 / 产物迭代 / 长期知识库 / 投资决策 / 影像 Look 预设」，转发给对应独立 Skill，统一收口产物；另外提供 R0 手机操作工具层（Pinky，可选）与 R10 本地资源库（网站收藏清单，`library/`）。被转发的蒸馏器保持独立、各自追上游 git 更新；公共校验、质检、可信度、产物规范与 Darwin 式压测抽成 `shared/` 共享底座。
 
 ## 一句话安装
 
@@ -49,6 +49,7 @@ ZYX/
 │   │   ├── README.md         # 日常调用示例与自检/更新说明
 │   │   ├── CHANGELOG.md
 │   │   ├── references/       # 路由判定表、产物目录与回传规范
+│   │   ├── library/          # R10 资源库：按主题存网站清单（摄影，后续可扩）
 │   │   ├── scripts/          # 路由解析、自注册、静默更新、自检、look.py、omarchy-bridge.py
 │   │   ├── shared/          # 第 3 层：共享底座（校验/质检/可信度/规范/压测）
 │   │   └── evals/           # 路由回归用例
@@ -63,9 +64,11 @@ ZYX/
 │   ├── doubao/              # 豆包 personal agent 人设卡、公开上架材料
 │   ├── research/            # 设计与决策记录
 │   └── promo/               # 对外素材
+├── assets/                  # 用户资产（不随技能安装）：canon-r6-look/ 预设、.cube、PSE 配方、菜单卡
 ├── bootstrap.sh             # 一行安装入口（curl | bash）
 ├── INSTALL.md               # 安装说明（含豆包上传包/公开上架）
-├── scripts/install.sh        # 一键安装（含内置技能）
+├── scripts/install.sh        # 一键安装（清单驱动，默认装全部宿主）
+├── scripts/verify-all.sh     # 一键体检（版本/清单/漂移/路由/就绪）
 ├── scripts/sync-hosts.sh     # 同步到本机所有已存在的宿主
 ├── scripts/package-doubao-installer.sh # 打成豆包「上传技能」可用的 zip
 ├── scripts/package-doubao-public.sh    # 打成公开上架用的单技能 zip
@@ -88,18 +91,19 @@ ZYX/
 | 投资 / 股票 / 波段 / 超短线 | `ashare-four-dim-decision`（+ 情绪/风口/资金/技术四子技能） | 本仓库 `skills/ashare-*` |
 | 色彩预设 / LUT / 机内直出 / 仿色 | `look-preset-lab` | 本仓库 `skills/look-preset-lab` |
 
-> R1–R4 为外部独立蒸馏器，需与本仓库 Skill 同机安装；R5 / R6 / R7 / R8 / R9 随本仓库提供；R0 `pinky` 技能随仓库内置，但要真正操控手机还需另装 Pinky 桌面端、连接手机并在宿主接入 MCP（见 [skills/pinky/SETUP.md](skills/pinky/SETUP.md)）。
+> R1–R4 为外部独立蒸馏器，需与本仓库 Skill 同机安装；R5 / R6 / R7 / R8 / R9 随本仓库提供；R10 是 `zyx/library/` 本地资源库（网站收藏清单），不委派外部技能；R0 `pinky` 技能随仓库内置，但要真正操控手机还需另装 Pinky 桌面端、连接手机并在宿主接入 MCP（见 [skills/pinky/SETUP.md](skills/pinky/SETUP.md)）。
 
 ## 安装
 
-推荐一键安装（含内置技能；外部蒸馏器另加 `--install-deps`）：
+一键安装（默认装到本机所有已存在的宿主目录，一次对齐；外部蒸馏器另加 `--install-deps`）：
 
 ```bash
-bash scripts/install.sh --dir ~/.claude/skills
-
-# 或一次性同步到本机所有已存在的宿主目录（macOS 自带 Bash 3.2 也可用）
-bash scripts/sync-hosts.sh
+bash scripts/install.sh                 # 全部宿主 + 自检
+bash scripts/install.sh --dir <目录>     # 只装一个
+bash scripts/verify-all.sh              # 体检：版本 / 清单 / 漂移 / 路由 / 就绪度
 ```
+
+装哪些由 `skills/zyx/deps/manifest.json` 决定，不是扫目录猜：`skills/` 下的实验稿、素材包不会被打包，也不会中断安装；退役的旧名字（如 `persona-hub`）会被自动移出并备份到 `~/.zyx-backups/`。
 
 也可以手动复制：
 

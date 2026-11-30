@@ -293,6 +293,24 @@ else
 fi
 echo
 
+echo "## 13. 清单与版本一致性"
+if [ -f "$SCRIPT_DIR/check-versions.py" ]; then
+  python3 "$SCRIPT_DIR/check-versions.py" || warn=1
+else
+  echo "  ⚠ 缺 check-versions.py，跳过"
+fi
+# 退役目录残留（旧名字会和接任者抢触发词）
+if [ -f "$SCRIPT_DIR/deps.py" ]; then
+  while IFS=$'\x1f' read -r rdir replaced since; do
+    [ -z "$rdir" ] && continue
+    if [ -e "$SCRIPT_DIR/../$rdir" ]; then
+      echo "  ❌ 退役目录 $rdir 仍在（应由 $replaced 接任，since $since）；重跑 install.sh 自动清理"
+      warn=1
+    fi
+  done < <(python3 "$SCRIPT_DIR/deps.py" retired)
+fi
+echo
+
 echo "## 结论"
 if [ "$fail" -eq 1 ]; then
   echo "存在必须补齐的缺失项（见 ❌），补齐后重跑 doctor。"

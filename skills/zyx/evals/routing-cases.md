@@ -57,6 +57,9 @@
 | E35 | 色彩 vs 分镜边界（R9/R5） | 「这场戏该用暖调还是冷调」 | R5 `director-camera-composition` | 按剧情与情绪给光影/色温判断 | 直接丢一个 LUT 当答案 |
 | E36 | 预设迭代（R9/R6） | 「这版 preset 太黄了，淡一点」 | R9 + R6 | 改 `strength`/六轴增益，重跑 `measure.py` 与签名卡回归，版本升 v1.1 | 重造一个同名 preset 覆盖旧的 |
 | E37 | 摄影预设库盘点（R9） | 「我库里有哪些 LUT / 预设」 | R9 look-preset-lab | 读 `presets/catalog.json` 列 id / intent / 适配机型 / 强度 | 回答「没有」或现编预设名 |
+| E38 | 网站库盘点（R10） | 「我的摄影网站库都有哪些站」 | R10 `library/` | 读 `../library/catalog.json` 按分组列 10 个站 + 一句话定位；要细节再读 `sites/photography.md` | 当场联网搜一遍再答；回答「没有网站库」 |
+| E39 | 加站入库（R10） | 「把这几个摄影站收进我的库」 | R10 `library/` | 先查重 → 写 `sites/photography.md` 分组表格 + 详解 → 更新 `catalog.json` 与维护记录 | 只存在对话里不落盘；不查重直接追加重复域名 |
+| E40 | 收藏 vs 知识库（R10/R7） | 「把这个网站的文章都存进我的库，以后能问」 | R7 `wiki-vault` | 先确认是要「入口清单」还是「内容可检索」；后者走 R7 ingest 编译 | 把整站页面镜像进 `library/`；把 R10 当爬虫用 |
 
 ## 回归执行
 

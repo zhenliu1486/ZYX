@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""route-selftest.py — 验证 route.sh 的十类路由映射与路径解析。
+"""route-selftest.py — 验证 route.sh 的十一类路由映射与路径解析。
 
 用临时目录伪造每个蒸馏器的 SKILL.md，通过环境变量覆盖路径，逐条断言：
 - 返回码为 0；
 - 输出包含被路由的 Skill 绝对路径；
+- library（zyx 自身目录）不需要环境变量也能解析；
 - 未知类型返回非零。
 """
 import os
@@ -59,7 +60,17 @@ def main() -> int:
         else:
             failed.append("未知类型没有返回非零")
 
-    total = len(CASES) + 1
+        # library 是 zyx 自身目录，不靠环境变量解析
+        lib = (HERE.parent / "library").resolve()
+        p = subprocess.run(["bash", str(ROUTE), "library"],
+                           capture_output=True, text=True, timeout=20)
+        if p.returncode == 0 and str(lib) in p.stdout:
+            passed += 1
+            print("✅ library    → zyx/library")
+        else:
+            failed.append(f"library: rc={p.returncode} out={p.stdout!r} err={p.stderr!r}")
+
+    total = len(CASES) + 2
     if failed:
         print(f"\n❌ route 自测失败：{passed}/{total}", file=sys.stderr)
         for item in failed:

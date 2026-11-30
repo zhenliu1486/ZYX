@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # route.sh — 打印路由决策与被调 Skill 路径（zyx 第 1 层薄壳辅助脚本）
-# 用法: route.sh <原料类型: persona|person|industry|content|problem|production|iterate|wiki|invest|look|phone>
+# 用法: route.sh <原料类型: persona|person|industry|content|problem|production|iterate|wiki|invest|look|phone|library>
 # 仅做路径解析与提示，不执行蒸馏、不修改任何文件。
 
 set -euo pipefail
@@ -91,8 +91,15 @@ case "$TARGET" in
     echo "$p"
     echo "先判载体：直出走机内配方（佳能只吃 .pf2，松下可吃 .cube）；后期给 .cube；交付前跑 measure.py 五项指标"
     ;;
+  library)
+    echo "路由 → R10 library 资源库（查清单 / 加条目；不委派蒸馏器）"
+    lib="$SCRIPT_DIR/../library"
+    [ -d "$lib" ] || { echo "未找到资源库目录：$lib" >&2; exit 2; }
+    (cd "$lib" && pwd)
+    echo "先读 catalog.json 给总览，再按分类读 sites/<分类>.md；新增按 README.md 三步：查重 → 写文件 → 更新索引"
+    ;;
   *)
-    echo "用法: route.sh <book|persona|person|industry|content|problem|production|iterate|wiki|invest|look|phone>"
+    echo "用法: route.sh <book|persona|person|industry|content|problem|production|iterate|wiki|invest|look|phone|library>"
     echo "  book       书框架/书库 → zhenliu（命中就用，未命中转仓颉）"
     echo "  persona    人物视角/人物库 → zhenliu（命中就用，未命中转女娲）"
     echo "  person     人     → 女娲"
@@ -103,8 +110,9 @@ case "$TARGET" in
     echo "  iterate    产物迭代 → f2r"
     echo "  wiki       长期知识库 → wiki-vault"
     echo "  invest     投资决策（股票/波段/超短线）→ ashare-four-dim-decision"
-  echo "  look       色彩预设/LUT/机内直出 → look-preset-lab"
+    echo "  look       色彩预设/LUT/机内直出 → look-preset-lab"
     echo "  phone      手机操作（可选）→ pinky（需另装 Pinky App/MCP）"
+    echo "  library    资源库（网站收藏）→ zyx/library"
     exit 1
     ;;
 esac

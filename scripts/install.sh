@@ -3,18 +3,21 @@
 #
 # 做什么：
 #   1. 识别宿主 skills 目录（来自 deps/manifest.json 的 host_dirs，可被 --dir 覆盖）。
-#   2. 把仓库内置（bundled）的全部 Skill 目录复制进目标目录（不含 state/、.git、日志）。
+#   2. 按 deps/manifest.json 登记的 bundled 清单逐个安装（清单是唯一事实源，不扫目录猜技能）。
 #   3. 可选 --install-deps：按清单克隆 git 依赖、执行 npx 依赖安装命令。
 #   4. 装完跑 doctor.sh 自检。
 #
 # 用法：
-#   bash install.sh                      自动选择第一个可写宿主目录安装
-#   bash install.sh --dir <skills-dir>   指定目标 skills 目录
+#   bash install.sh                      装到所有已存在的宿主目录（多宿主一次对齐）
+#   bash install.sh --dir <skills-dir>   只装到指定 skills 目录
 #   bash install.sh --list-hosts         只列出候选宿主目录
 #   bash install.sh --install-deps       同时安装外部 git/npx 依赖
 #
-# 说明：内置 Skill（zyx / video-studio / R5 子技能 / f2r）随仓库复制；
-#       上游蒸馏器（女娲/大师/仓颉/dbs/达尔文）需 --install-deps 或按 README 单独安装。
+# 为什么默认装到所有宿主：同一个技能会在多台宿主目录各存一份，只更新第一个宿主
+#   会留下其余宿主停在旧版（真实踩过：8 个宿主，7 个落后若干版本）。装全部才算装完。
+#
+# 说明：装哪些由 manifest.json 决定（zyx 本体 + bundled 依赖）；skills/ 下未登记的目录
+#       （实验稿、素材包）不会被安装，也不会中断整轮安装。退役目录按 manifest.retired 清理。
 
 set -uo pipefail
 
@@ -55,119 +58,184 @@ fi
 
 if [ "$LIST_HOSTS" -eq 1 ]; then
   echo "候选宿主 skills 目录："
-  for d in "${HOST_DIRS[@]}"; do echo "  $d"; done
+  for d in "${HOST_DIRS[@]}"; do
+    if [ -d "$d" ]; then echo "  $d  （已存在）"; else echo "  $d"; fi
+  done
   exit 0
 fi
 
-detect_target() {
-  local d
+# 目标列表：--dir 优先；否则装到所有已存在且可写的宿主目录
+TARGETS=()
+if [ -n "$TARGET_DIR" ]; then
+  TARGETS=("$TARGET_DIR")
+else
   for d in "${HOST_DIRS[@]}"; do
-    if [ -d "$d" ] && [ -w "$d" ]; then echo "$d"; return 0; fi
+    if [ -d "$d" ] && [ -w "$d" ]; then TARGETS+=("$d"); fi
   done
-  # 都不存在：取第一个 HOME 下目录并创建
-  for d in "${HOST_DIRS[@]}"; do
-    case "$d" in "$HOME"/*) echo "$d"; return 0 ;; esac
-  done
-  echo "${HOST_DIRS[0]}"
-}
-
-if [ -z "$TARGET_DIR" ]; then
-  TARGET_DIR="$(detect_target)"
+  if [ "${#TARGETS[@]}" -eq 0 ]; then
+    for d in "${HOST_DIRS[@]}"; do
+      case "$d" in "$HOME"/*) TARGETS=("$d"); break ;; esac
+    done
+  fi
 fi
-mkdir -p "$TARGET_DIR"
-if [ ! -w "$TARGET_DIR" ]; then
-  echo "目标目录不可写: $TARGET_DIR" >&2; exit 1
+
+if [ "${#TARGETS[@]}" -eq 0 ]; then
+  echo "找不到可安装的宿主目录；请用 --dir 指定。" >&2; exit 1
 fi
-# 防止把仓库 skills 自己当成安装目标（会 mv 掉源目录）
-TARGET_REAL="$(cd "$TARGET_DIR" && pwd)"
-SKILLS_REAL="$(cd "$SKILLS_SRC" && pwd)"
-case "$TARGET_REAL" in
-  "$SKILLS_REAL"|"$SKILLS_REAL"/*)
-    echo "目标目录不能是仓库 skills 目录本身或其子目录: $TARGET_REAL" >&2
-    exit 1 ;;
-esac
 
-echo "===== ZYX 安装 ====="
-echo "仓库根目录: $ROOT"
-echo "目标 skills 目录: $TARGET_DIR"
-echo
-
-# 1. 复制内置 Skill（原子安装：先落 stage，再备份旧目录，最后 rename 替换）
-echo "## 复制内置 Skill"
 BACKUP_ROOT="${ZYX_INSTALL_BACKUP:-$HOME/.zyx-backups}"
 STAMP="$(date +%Y%m%d-%H%M%S)-$$"
 STAGE=""
 cleanup_stage() { [ -n "${STAGE:-}" ] && rm -rf "$STAGE"; }
 trap cleanup_stage EXIT INT TERM
 
-for src in "$SKILLS_SRC"/*/; do
-  name="$(basename "$src")"
-  dest="$TARGET_DIR/$name"
-  STAGE="$TARGET_DIR/.zyx-stage-$name-$$"
-  rm -rf "$STAGE"
-  mkdir -p "$STAGE"
-  cp -R "$src/." "$STAGE/"
-  rm -rf "$STAGE/state" "$STAGE/.git" "$STAGE/__pycache__"
-  find "$STAGE" -name '*.pyc' -type f -delete 2>/dev/null || true
+INSTALL_LIST="$(printf 'zyx\n'; python3 "$DEPS_PY" bundled-dirs)"
+FAILED=()
 
-  backup_parent=""
-  if [ ! -f "$STAGE/SKILL.md" ]; then
-    # 不是 Skill 的目录（资源包、实验稿）不该阻断整轮安装：跳过并提示，继续装后面的
-    echo "  ⚠ $name 没有 SKILL.md，按非 Skill 跳过" >&2
-    rm -rf "$STAGE"; STAGE=""; continue
+# install_into <target> — 把一个目标目录装成与仓库清单一致
+install_into() {
+  local target="$1"
+  local name src dest backup_parent host_slug
+
+  mkdir -p "$target"
+  if [ ! -w "$target" ]; then
+    echo "  ❌ 目标不可写: $target" >&2
+    FAILED+=("$target（不可写）")
+    return 0
   fi
 
-  if [ -e "$dest" ]; then
-    backup_parent="$BACKUP_ROOT/$STAMP"
-    mkdir -p "$backup_parent"
-    if ! mv "$dest" "$backup_parent/$name"; then
-      echo "  ❌ $name 旧目录备份失败，未覆盖" >&2
-      rm -rf "$STAGE"; STAGE=""; exit 1
+  local target_real skills_real
+  target_real="$(cd "$target" && pwd)"
+  skills_real="$(cd "$SKILLS_SRC" && pwd)"
+  case "$target_real" in
+    "$skills_real"|"$skills_real"/*)
+      echo "  ❌ 目标不能是仓库 skills 目录本身: $target_real" >&2
+      FAILED+=("$target（指向仓库自身）")
+      return 0 ;;
+  esac
+
+  # 备份目录按完整路径区分：多个宿主都以 skills 结尾，只用 basename 会撞到一起
+  host_slug="$(printf '%s' "$target" | sed 's|^/||; s|/|_|g')"
+
+  echo "## $target"
+  for name in $INSTALL_LIST; do
+    src="$SKILLS_SRC/$name/"
+    dest="$target/$name"
+    if [ ! -d "$src" ]; then
+      echo "  ❌ $name 在清单里登记了，但仓库没有 skills/$name" >&2
+      FAILED+=("$name（清单有、仓库无）")
+      continue
     fi
-    echo "  已备份旧版: $backup_parent/$name"
-  fi
+    STAGE="$target/.zyx-stage-$name-$$"
+    rm -rf "$STAGE"
+    mkdir -p "$STAGE"
+    cp -R "$src/." "$STAGE/"
+    rm -rf "$STAGE/state" "$STAGE/.git" "$STAGE/__pycache__"
+    find "$STAGE" -name '*.pyc' -type f -delete 2>/dev/null || true
 
-  if ! mv "$STAGE" "$dest"; then
-    echo "  ❌ $name 安装失败，尝试恢复旧版" >&2
-    if [ -n "$backup_parent" ] && [ -d "$backup_parent/$name" ]; then mv "$backup_parent/$name" "$dest"; fi
-    rm -rf "$STAGE"; STAGE=""; exit 1
-  fi
-  STAGE=""
-  echo "  ✅ $name"
-done
+    if [ ! -f "$STAGE/SKILL.md" ]; then
+      # 清单登记了却没有入口文件：是真故障，记账后继续装其余技能，最后统一报错
+      echo "  ❌ $name 缺少 SKILL.md（清单已登记，属登记错误）" >&2
+      rm -rf "$STAGE"; STAGE=""; FAILED+=("$name（缺 SKILL.md）")
+      continue
+    fi
+
+    backup_parent=""
+    if [ -e "$dest" ]; then
+      backup_parent="$BACKUP_ROOT/$STAMP/$host_slug"
+      mkdir -p "$backup_parent"
+      if ! mv "$dest" "$backup_parent/$name"; then
+        echo "  ❌ $name 旧目录备份失败，未覆盖" >&2
+        rm -rf "$STAGE"; STAGE=""; FAILED+=("$name（备份失败）"); continue
+      fi
+    fi
+
+    if ! mv "$STAGE" "$dest"; then
+      echo "  ❌ $name 安装失败，尝试恢复旧版" >&2
+      if [ -n "$backup_parent" ] && [ -d "$backup_parent/$name" ]; then mv "$backup_parent/$name" "$dest"; fi
+      rm -rf "$STAGE"; STAGE=""; FAILED+=("$name（写入失败）"); continue
+    fi
+    STAGE=""
+  done
+
+  # 运行期素材镜像：只按清单登记的 mirror 做，仓库是唯一事实源
+  local mdir mfrom mto
+  while IFS=$'\x1f' read -r mdir mfrom mto; do
+    [ -z "$mdir" ] && continue
+    [ -d "$ROOT/$mfrom" ] || continue
+    [ -d "$target/$mdir" ] || continue
+    rm -rf "$target/$mdir/$mto"
+    mkdir -p "$target/$mdir/$mto"
+    cp -R "$ROOT/$mfrom/." "$target/$mdir/$mto/"
+    echo "  🎞 素材镜像 $mfrom → $mdir/$mto"
+  done < <(python3 "$DEPS_PY" mirrors)
+
+  # 清理退役目录（改名/合并后遗留的旧技能目录，会和接任者抢触发词）
+  local rdir replaced since
+  while IFS=$'\x1f' read -r rdir replaced since; do
+    [ -z "$rdir" ] && continue
+    if [ -e "$target/$rdir" ]; then
+      mkdir -p "$BACKUP_ROOT/$STAMP/$host_slug"
+      mv "$target/$rdir" "$BACKUP_ROOT/$STAMP/$host_slug/$rdir"
+      echo "  🗑 退役目录 $rdir 已移出（由 $replaced 接任，since $since）"
+    fi
+  done < <(python3 "$DEPS_PY" retired)
+  echo
+}
+
+echo "===== ZYX 安装 ====="
+echo "仓库根目录: $ROOT"
+echo "安装目标: ${#TARGETS[@]} 个宿主目录"
 echo
 
-# 2. 可选：安装外部 git / npx 依赖
-if [ "$INSTALL_DEPS" -eq 1 ]; then
-  echo "## 安装外部依赖"
-  while IFS=$'\x1f' read -r id dir source required parent url install notes; do
-    [ -z "$dir" ] && continue
-    if [ "$source" = "git" ]; then
-      if [ -d "$TARGET_DIR/$dir" ]; then
-        echo "  ℤ [$id] $dir 已存在，跳过克隆。"
-      else
-        echo "  ⬇ [$id] 克隆 $dir ← $url"
-        git clone --depth 1 "$url" "$TARGET_DIR/$dir" || echo "  ❌ [$id] 克隆失败，请手动: $install"
-      fi
-    elif [ "$source" = "npx" ]; then
-      if [ -d "$TARGET_DIR/$dir" ]; then
-        echo "  ℤ [$id] $dir 已存在，跳过 npx。"
-      else
-        echo "  ⬇ [$id] 执行: $install"
-        bash -c "$install" || echo "  ❌ [$id] 安装失败，请手动执行: $install"
-      fi
-    fi
-  done < <(python3 "$DEPS_PY" deps)
-  echo
+for t in "${TARGETS[@]}"; do
+  install_into "$t"
+done
+
+if [ "${#FAILED[@]}" -gt 0 ]; then
+  echo "## 安装未全部完成" >&2
+  for f in "${FAILED[@]}"; do echo "  ❌ $f" >&2; done
+  echo "  修好清单或补上文件后重跑：bash scripts/install.sh" >&2
+  exit 1
 fi
 
-# 3. 自检
+# 可选：安装外部 git / npx 依赖（每个宿主各装一份）
+if [ "$INSTALL_DEPS" -eq 1 ]; then
+  for t in "${TARGETS[@]}"; do
+    echo "## 安装外部依赖 → $t"
+    while IFS=$'\x1f' read -r id dir source required parent url install notes; do
+      [ -z "$dir" ] && continue
+      if [ "$source" = "git" ]; then
+        if [ -d "$t/$dir" ]; then
+          echo "  ℤ [$id] $dir 已存在，跳过克隆。"
+        else
+          echo "  ⬇ [$id] 克隆 $dir ← $url"
+          git clone --depth 1 "$url" "$t/$dir" || echo "  ❌ [$id] 克隆失败，请手动: $install"
+        fi
+      elif [ "$source" = "npx" ]; then
+        if [ -d "$t/$dir" ]; then
+          echo "  ℤ [$id] $dir 已存在，跳过 npx。"
+        else
+          echo "  ⬇ [$id] 执行: $install"
+          bash -c "$install" || echo "  ❌ [$id] 安装失败，请手动执行: $install"
+        fi
+      fi
+    done < <(python3 "$DEPS_PY" deps)
+    echo
+  done
+fi
+
+# 自检：版本/清单一致性先跑，再跑 doctor
 echo "## 安装后自检"
-if [ -f "$TARGET_DIR/zyx/scripts/doctor.sh" ]; then
-  bash "$TARGET_DIR/zyx/scripts/doctor.sh" || true
+if [ -f "$SKILLS_SRC/zyx/scripts/check-versions.py" ]; then
+  python3 "$SKILLS_SRC/zyx/scripts/check-versions.py" --dir "${TARGETS[0]}" || true
+fi
+if [ -f "${TARGETS[0]}/zyx/scripts/doctor.sh" ]; then
+  bash "${TARGETS[0]}/zyx/scripts/doctor.sh" || true
 else
   echo "  ⚠ 未找到 zyx/scripts/doctor.sh，跳过自检。"
 fi
 
 echo
-echo "安装完成。如需在其他宿主复用，把 $TARGET_DIR 下对应 Skill 目录复制过去即可。"
+echo "安装完成：${#TARGETS[@]} 个宿主目录已与仓库清单对齐。"
+echo "核对漂移：python3 skills/zyx/scripts/drift-check.py"

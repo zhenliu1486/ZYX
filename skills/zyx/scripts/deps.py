@@ -6,6 +6,10 @@
   deps                     打印依赖行：id\x1fdir\x1fsource\x1frequired\x1fparent\x1furl\x1finstall\x1fnotes
   git-repos                仅打印 source=git 的依赖：id\tdir\turl
   get-dir <dir> <field>    按目录名取字段（url/install/source/required/parent/notes）
+  bundled-dirs             仅打印 source=bundled 的目录名（安装器的唯一安装清单）
+  retired                  打印退役目录：dir\x1freplaced_by\x1fsince
+  mirrors                  打印运行期素材镜像：dir\x1ffrom\x1fto
+  version                  打印清单声明的 zyx_version（供版本一致性检查用）
 
 脚本不在 shell 里硬编码依赖清单；新增/调整依赖只改 manifest.json。
 """
@@ -39,6 +43,28 @@ def main() -> int:
         for dep in data["dependencies"]:
             if dep["source"] == "git":
                 print("\t".join([dep["id"], dep["dir"], dep["url"] or ""]))
+        return 0
+
+    if cmd == "bundled-dirs":
+        for dep in data["dependencies"]:
+            if dep.get("source") == "bundled" and dep.get("dir"):
+                print(dep["dir"])
+        return 0
+
+    if cmd == "retired":
+        for item in data.get("retired", []):
+            print("\x1f".join([item.get("dir", ""), item.get("replaced_by", ""), item.get("since", "")]))
+        return 0
+
+    if cmd == "mirrors":
+        for dep in data["dependencies"]:
+            m = dep.get("mirror") or {}
+            if m.get("from") and m.get("to"):
+                print("\x1f".join([dep["dir"], m["from"], m["to"]]))
+        return 0
+
+    if cmd == "version":
+        print(data.get("zyx_version", ""))
         return 0
 
     if cmd == "get-dir":
