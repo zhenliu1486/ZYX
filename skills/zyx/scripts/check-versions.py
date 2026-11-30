@@ -24,6 +24,10 @@ import sys
 ZYX_DIR = os.environ.get("ZYX_DIR") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = os.path.dirname(os.path.dirname(ZYX_DIR))  # <repo>
 SKILLS = os.path.join(REPO, "skills")
+# 仓库模式用 skills/zyx/SKILL.md；安装态没有仓库层，回退到技能自己的 SKILL.md
+ZYX_SKILL = os.path.join(SKILLS, "zyx", "SKILL.md")
+if not os.path.isfile(ZYX_SKILL):
+    ZYX_SKILL = os.path.join(ZYX_DIR, "SKILL.md")
 MANIFEST = os.path.join(ZYX_DIR, "deps", "manifest.json")
 CHANGELOG = os.path.join(ZYX_DIR, "CHANGELOG.md")
 
@@ -74,11 +78,10 @@ def main() -> int:
     problems = []
     notes = []
 
-    zyx_skill = os.path.join(SKILLS, "zyx", "SKILL.md")
-    fm = frontmatter(zyx_skill)
+    fm = frontmatter(ZYX_SKILL)
     canonical = fm.get("version", "")
     if not canonical:
-        problems.append(f"读不到版本：{zyx_skill} 的 metadata.version")
+        problems.append(f"读不到版本：{ZYX_SKILL} 的 metadata.version")
         canonical = "?"
 
     # 1. manifest
@@ -145,7 +148,7 @@ def main() -> int:
                 problems.append(f"安装副本 zyx={iv or '空'}，仓库={canonical}（需重装或回搬）")
 
     if not quiet:
-        print(f"  事实源：skills/zyx/SKILL.md → {canonical}")
+        print(f"  事实源：{ZYX_SKILL} → {canonical}")
         print(f"  清单：{mv or '空'}｜CHANGELOG：{cv or '空'}"
               + (f"｜安装副本：{frontmatter(os.path.join(target, 'zyx', 'SKILL.md')).get('version', '')}" if target else ""))
         for n in notes:
