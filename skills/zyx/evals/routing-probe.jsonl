@@ -1,0 +1,10 @@
+{"id": "P01", "query": "帮我看看同行的号一般发什么", "expect": ["douyin-ops"], "forbid": [], "note": "竞品：原话命不中任何技能", "source": "probe"}
+{"id": "P02", "query": "昨天那条视频播得不好是不是标题问题", "expect": ["douyin-ops"], "forbid": [], "note": "数据诊断：原话落到 R5", "source": "probe"}
+{"id": "P03", "query": "帮我调一下这个镜头的景别", "expect": ["ai-camera-shots"], "forbid": [], "note": "量词碎片'个镜'让全流程 SOP 抢镜", "source": "probe"}
+{"id": "P04", "query": "这条视频文案有没有违禁词", "expect": ["douyin-ops"], "forbid": [], "note": "合规", "source": "probe"}
+{"id": "P05", "query": "评论区有人问链接怎么回", "expect": ["douyin-ops"], "forbid": [], "note": "评论运营", "source": "probe"}
+{"id": "P06", "query": "把上周的作品数据拉出来做个周报", "expect": ["douyin-ops"], "forbid": [], "note": "周报", "source": "probe"}
+{"id": "P07", "query": "这个转场跳切还是叠化好", "expect": ["ai-camera-shots"], "forbid": [], "note": "转场细节", "source": "probe"}
+{"id": "P08", "query": "别人的号一条能爆几十万，我这为什么不行", "expect": ["douyin-ops"], "forbid": [], "note": "竞品对比 + 数据诊断", "source": "probe"}
+{"id": "P09", "query": "帮我把这段录音转成文字", "expect": ["doubao-record"], "forbid": [], "note": "外部能力，应落到记录而不是视频", "source": "probe"}
+{"id": "P10", "query": "这个故事缺一个转折，怎么补", "expect": ["screenplay-development"], "forbid": [], "note": "剧本结构", "source": "probe"}

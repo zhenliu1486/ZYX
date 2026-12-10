@@ -1,0 +1,12 @@
+{"id": "C01", "query": "我手上那点钱，这两天进还是等", "expect": ["ashare-four-dim-decision"], "forbid": [], "note": "择时"}
+{"id": "C02", "query": "这个板块昨天吹得凶今天全绿，是不是退潮了", "expect": ["ashare-theme-wind"], "forbid": [], "note": "退潮"}
+{"id": "C03", "query": "有没有可能这票是庄家在出货", "expect": ["ashare-capital-flow"], "forbid": [], "note": "出货"}
+{"id": "C04", "query": "周线看着还行，日线是不是破位了", "expect": ["ashare-technical-structure"], "forbid": [], "note": "破位"}
+{"id": "C05", "query": "我想给主角设计一个说话总带刺的习惯", "expect": ["manju-character-library"], "forbid": [], "note": "人设"}
+{"id": "C06", "query": "雨夜追车那场怎么剪才不闷", "expect": ["cinematic-fight-direction"], "forbid": [], "note": "追逐"}
+{"id": "C07", "query": "主角站废墟里那个镜头，光从哪打", "expect": ["director-camera-composition"], "forbid": [], "note": "打光"}
+{"id": "C08", "query": "帮我把抖音那条视频的评论区挑几条好的置顶", "expect": ["douyin-ops"], "forbid": [], "note": "评论置顶"}
+{"id": "C09", "query": "我上次那个 LUT 文件放哪了", "expect": ["library"], "forbid": [], "note": "文件位置"}
+{"id": "C10", "query": "帮我把这本书的核心观点整理进我的库，以后能问", "expect": ["wiki-vault"], "forbid": [], "note": "入库"}
+{"id": "C11", "query": "把这段录音降噪一下", "expect": [], "forbid": [], "note": "弃权：音频"}
+{"id": "C12", "query": "帮我把这份 PDF 里的表格转成 Excel", "expect": [], "forbid": [], "note": "弃权：格式转换"}

@@ -1,0 +1,12 @@
+{"id": "A43", "query": "帮我看看我持有的那几只票哪个该先走", "expect": ["ashare-four-dim-decision"], "forbid": [], "note": "持仓取舍"}
+{"id": "A44", "query": "剪辑的时候这段该用跳切还是叠化", "expect": ["ai-camera-shots"], "forbid": [], "note": "转场选择"}
+{"id": "A45", "query": "帮我把这个角色的口头禅设计出来", "expect": ["manju-character-library"], "forbid": [], "note": "人设细节"}
+{"id": "A46", "query": "第8集想做个大反转，前面要埋什么", "expect": ["short-drama-screenwriter"], "forbid": [], "note": "埋线"}
+{"id": "A47", "query": "这波算力还能追吗", "expect": ["ashare-theme-wind"], "forbid": [], "note": "题材持续性"}
+{"id": "A48", "query": "帮我把上周的抖音数据导出来做个对比", "expect": ["douyin-ops"], "forbid": [], "note": "数据"}
+{"id": "A49", "query": "我想系统整理一下读书笔记，能长期积累那种", "expect": ["wiki-vault"], "forbid": [], "note": "知识库"}
+{"id": "A50", "query": "把这张海报的色调调成港片那种绿", "expect": ["look-preset-lab"], "forbid": [], "note": "调色"}
+{"id": "A51", "query": "分镜表一般几列，怎么画", "expect": ["manju-production-pipeline"], "forbid": [], "note": "分镜表"}
+{"id": "A52", "query": "帮我给这个反派写个小传", "expect": ["manju-character-library"], "forbid": [], "note": "人物小传"}
+{"id": "A53", "query": "明天该不该割肉", "expect": ["ashare-four-dim-decision"], "forbid": [], "note": "止损"}
+{"id": "A54", "query": "帮我把这篇文章翻译一下", "expect": [], "forbid": [], "note": "领域外"}

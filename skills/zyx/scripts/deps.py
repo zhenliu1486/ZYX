@@ -3,11 +3,14 @@
 
 子命令：
   host-dirs                打印展开后的宿主 skills 目录（每行一个，$HOME 已展开）
-  deps                     打印依赖行：id\x1fdir\x1fsource\x1frequired\x1fparent\x1furl\x1finstall\x1fnotes
+  deps                     打印依赖行：id\x1fdir\x1fsource\x1frequired_in\x1fparent\x1furl\x1finstall\x1fnotes
+                            required_in 为逗号分隔的 profile 名（空=任何 profile 都不强制）
   git-repos                仅打印 source=git 的依赖：id\tdir\turl
   get-dir <dir> <field>    按目录名取字段（url/install/source/required/parent/notes）
   bundled-dirs             仅打印 source=bundled 的目录名（安装器的唯一安装清单）
   retired                  打印退役目录：dir\x1freplaced_by\x1fsince
+  profiles                 打印安装档位：name\x1flabel\x1frequires\x1fdescription\x1f是否默认
+  default-profile          打印默认档位名
   mirrors                  打印运行期素材镜像：dir\x1ffrom\x1fto
   version                  打印清单声明的 zyx_version（供版本一致性检查用）
 
@@ -42,7 +45,8 @@ def main() -> int:
     if cmd == "git-repos":
         for dep in data["dependencies"]:
             if dep["source"] == "git":
-                print("\t".join([dep["id"], dep["dir"], dep["url"] or ""]))
+                print("\t".join([dep["id"], dep["dir"], dep["url"] or "",
+                                 dep.get("pin") or ""]))
         return 0
 
     if cmd == "bundled-dirs":
@@ -67,6 +71,19 @@ def main() -> int:
         print(data.get("zyx_version", ""))
         return 0
 
+    if cmd == "profiles":
+        default = data.get("default_profile", "minimal")
+        for name, info in (data.get("profiles") or {}).items():
+            mark = "*" if name == default else " "
+            print("\x1f".join([name, info.get("label", ""),
+                               ",".join(info.get("requires", [])),
+                               info.get("description", ""), mark]))
+        return 0
+
+    if cmd == "default-profile":
+        print(data.get("default_profile", "minimal"))
+        return 0
+
     if cmd == "get-dir":
         target = sys.argv[2]
         field = sys.argv[3]
@@ -80,11 +97,15 @@ def main() -> int:
 
     # deps
     for dep in data["dependencies"]:
+        if "required_in" in dep:
+            required = ",".join(dep.get("required_in") or [])
+        else:  # 旧清单兼容
+            required = "all" if dep.get("required") else ""
         row = [
             dep["id"],
             dep["dir"],
             dep["source"],
-            "1" if dep.get("required") else "0",
+            required,
             dep.get("parent") or "",
             dep.get("url") or "",
             dep.get("install") or "",

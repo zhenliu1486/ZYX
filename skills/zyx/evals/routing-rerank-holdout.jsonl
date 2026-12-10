@@ -1,0 +1,12 @@
+{"id": "E01", "query": "这票到底是洗盘还是真跌", "expect": ["ashare-technical-structure"], "forbid": [], "note": "形态判断"}
+{"id": "E02", "query": "现在满大街都在聊这个板块", "expect": ["ashare-sentiment-cycle"], "forbid": [], "note": "过热"}
+{"id": "E03", "query": "我想做个开场三秒就抓人的", "expect": ["short-drama-screenwriter"], "forbid": [], "note": "钩子"}
+{"id": "E04", "query": "两个人第一次见面那场，光怎么弄", "expect": ["director-camera-composition"], "forbid": [], "note": "打光"}
+{"id": "E05", "query": "这个角色小时候经历过什么，帮我编", "expect": ["manju-character-library"], "forbid": [], "note": "人物前史"}
+{"id": "E06", "query": "整条片子看起来太亮太甜了", "expect": ["look-preset-lab"], "forbid": [], "note": "调色"}
+{"id": "E07", "query": "把这几篇东西合并成一个我能查的库", "expect": ["wiki-vault"], "forbid": [], "note": "知识库"}
+{"id": "E08", "query": "我存的那几个站打不开了", "expect": ["library"], "forbid": [], "note": "资源库"}
+{"id": "E09", "query": "帮我把这条视频的评论回一下，别太官方", "expect": ["douyin-ops"], "forbid": [], "note": "评论"}
+{"id": "E10", "query": "手机帮我把这个链接发给我妈", "expect": ["pinky"], "forbid": [], "note": "工具层"}
+{"id": "E11", "query": "帮我把这个网页转成 PDF", "expect": [], "forbid": [], "note": "弃权：格式转换"}
+{"id": "E12", "query": "这套动作戏我想要一镜到底", "expect": ["cinematic-fight-direction"], "forbid": [], "note": "打斗"}

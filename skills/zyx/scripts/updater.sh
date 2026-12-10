@@ -80,6 +80,35 @@ json.dump(d, open(f,"w"), ensure_ascii=False, indent=2)
 PY
 }
 
+LOCK_ROWS="$STATE_DIR/.lock-rows.tmp"
+: > "$LOCK_ROWS"
+record_lock() { # $1=dir $2=路径 $3=url $4=pin
+  local sha
+  sha="$(git -C "$2" rev-parse HEAD 2>/dev/null || echo unknown)"
+  printf '%s\t%s\t%s\t%s\t%s\n' "$1" "$sha" "$3" "$4" "$(date '+%Y-%m-%dT%H:%M:%S')" >> "$LOCK_ROWS"
+  if [ -n "$4" ] && [ "$4" != "$sha" ] && [ "$sha" != "unknown" ]; then
+    log "⚠ $1 与清单锁定版本不一致：本地 ${sha:0:7} / 锁定 ${4:0:7}（仅提示，不阻断）"
+  fi
+}
+
+write_lock() {
+  LOCK_ROWS="$LOCK_ROWS" LOCK_OUT="$STATE_DIR/deps-lock.json" python3 <<'PYLOCK'
+import json, os
+rows, out = os.environ["LOCK_ROWS"], os.environ["LOCK_OUT"]
+deps = []
+if os.path.exists(rows):
+    for line in open(rows, encoding="utf-8"):
+        parts = line.rstrip("\n").split("\t")
+        if len(parts) < 5:
+            continue
+        deps.append({"dir": parts[0], "head": parts[1], "url": parts[2],
+                     "pin": parts[3] or None, "recorded_at": parts[4]})
+json.dump({"updated_at": deps[0]["recorded_at"] if deps else None, "deps": deps},
+          open(out, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+PYLOCK
+  rm -f "$LOCK_ROWS"
+}
+
 backup_head() { # $1=路径 $2=目录名
   local path="$1" name="$2" head
   head="$(git -C "$path" rev-parse HEAD 2>/dev/null || echo unknown)"
@@ -100,7 +129,15 @@ update_git_repo() { # $1=label $2=dir $3=repo
     git -C "$local_path" remote add origin "$repo" 2>/dev/null || true
   fi
 
-  if ! git -C "$local_path" fetch --depth 1 origin "$ZYX_BRANCH" >>"$LOG_FILE" 2>&1; then
+  # 浅克隆下无法可靠判断"本地有没有独有提交"（基线会被误算成本地提交），
+  # 因此先补全历史再判定。技能仓库体积很小，unshallow 的代价可以接受。
+  if git -C "$local_path" rev-parse --is-shallow-repository 2>/dev/null | grep -q true; then
+    git -C "$local_path" fetch --unshallow origin "$ZYX_BRANCH" >>"$LOG_FILE" 2>&1 \
+      || git -C "$local_path" fetch origin "$ZYX_BRANCH" >>"$LOG_FILE" 2>&1
+  else
+    git -C "$local_path" fetch origin "$ZYX_BRANCH" >>"$LOG_FILE" 2>&1
+  fi
+  if ! git -C "$local_path" rev-parse "origin/$ZYX_BRANCH" >/dev/null 2>&1; then
     record_failure "$dir" "远端不可达/fetch 失败"
     log "$label ($dir) 远端不可达，跳过。"
     return 0
@@ -122,6 +159,17 @@ update_git_repo() { # $1=label $2=dir $3=repo
     return 0
   fi
 
+  # 本地有"远端任何分支都没有"的提交（fork / 本地定制 / 打过补丁）→ 一律不改写。
+  # 注意：不能用 rev-list origin/branch..HEAD 计数——浅克隆历史不全时会把基线提交也算成
+  # "本地领先"，导致装完就永远不再更新。--not --remotes 只认真正的本地提交。
+  local local_only
+  local_only="$(git -C "$local_path" rev-list --count HEAD --not --remotes 2>/dev/null || echo 0)"
+  case "$local_only" in ''|*[!0-9]*) local_only=0 ;; esac
+  if [ "$local_only" -gt 0 ]; then
+    log "$label ($dir) 有 $local_only 个远端没有的本地提交（本地定制），跳过自动更新、不改写；如需跟进上游请手动 rebase。"
+    return 0
+  fi
+
   backup_head "$local_path" "$dir"
 
   if git -C "$local_path" pull --ff-only origin "$ZYX_BRANCH" >>"$LOG_FILE" 2>&1; then
@@ -129,10 +177,11 @@ update_git_repo() { # $1=label $2=dir $3=repo
     return 0
   fi
 
-  # 兜底：浅克隆历史不全导致非快进、且本地无手改时，允许硬重置到远端（已备份 HEAD）。
+  # 兜底：仅当"无本地提交 + 工作区干净 + 浅克隆历史不全"时，才允许对齐远端。
+  # 这是镜像式安装的修复路径，不是覆盖本地定制的路径：ahead>0 已在上方拦截。
   if [ -z "$(git -C "$local_path" status --porcelain 2>/dev/null)" ]; then
     if git -C "$local_path" reset --hard "origin/$ZYX_BRANCH" >>"$LOG_FILE" 2>&1; then
-      log "$label ($dir) 浅克隆/历史不全，已按远端重置：${before:0:7} → ${after:0:7}（旧 HEAD 备份于 $BACKUP_DIR/$dir.head）。"
+      log "$label ($dir) 浅克隆/历史不全，已按远端对齐：${before:0:7} → ${after:0:7}（旧 HEAD 备份于 $BACKUP_DIR/$dir.head；本地无未推送提交）。"
       return 0
     fi
   fi
@@ -221,10 +270,13 @@ check_dbs() {
 log "===== zyx 静默更新开始 ====="
 check_zyx_self
 # git 依赖清单来自 manifest（source=git）
-while IFS=$'\t' read -r id dir url; do
+while IFS=$'\t' read -r id dir url pin; do
   [ -z "$dir" ] && continue
   update_git_repo "$id" "$dir" "$url"
+  lp="$(find_local_git "$dir" || true)"
+  [ -n "$lp" ] && record_lock "$dir" "$lp" "$url" "$pin"
 done < <(python3 "$SCRIPT_DIR/deps.py" git-repos)
+write_lock
 check_dbs
 
 # drift 报告：汇总失败计数、连续失败项与 zyx 自身版本状态
@@ -253,6 +305,17 @@ for k,v in sorted(d.items()):
         print(f"  ⚠ {k} 连续失败 {v} 次，下次对话请人工检查网络/安装状态。"); hit=True
 if not hit: print("  无。")
 PY
+  echo "## 依赖锁（state/deps-lock.json）"
+  LOCK="$STATE_DIR/deps-lock.json" python3 <<'PYLOCK'
+import json, os
+try:
+    d = json.load(open(os.environ["LOCK"], encoding="utf-8"))
+    for x in d.get("deps", []):
+        flag = "" if not x.get("pin") else (" ✅" if x.get("pin") == x.get("head") else " ⚠ 与锁定版本不一致")
+        print(f"  {x['dir']:20s} {(x.get('head') or '')[:7]}{flag}")
+except Exception:
+    print("  尚未生成依赖锁。")
+PYLOCK
   echo "## zyx 自身版本"
   SELF="$SELF_VER_FILE" python3 <<'PY'
 import json, os

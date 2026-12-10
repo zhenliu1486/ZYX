@@ -1,0 +1,32 @@
+{"id": "A01", "query": "今天涨停五十多家，明天这些票还能不能接", "expect": ["ashare-sentiment-cycle"], "forbid": ["ashare-theme-wind"], "note": "情绪分 vs 板块"}
+{"id": "A02", "query": "半导体这波是不是要退潮了", "expect": ["ashare-theme-wind"], "forbid": ["ashare-sentiment-cycle"], "note": "题材生命周期"}
+{"id": "A03", "query": "这票龙虎榜上有没有一线游资", "expect": ["ashare-capital-flow"], "forbid": ["ashare-technical-structure"], "note": "资金席位"}
+{"id": "A04", "query": "它周线还在60周线上方吗", "expect": ["ashare-technical-structure"], "forbid": ["ashare-capital-flow"], "note": "技术结构"}
+{"id": "A05", "query": "八万本金想拿两周，该买哪个方向、几点买", "expect": ["ashare-four-dim-decision"], "forbid": ["ashare-theme-wind"], "note": "四维决策"}
+{"id": "A06", "query": "帮我把这个反派写成有层次的设定，要能反复用", "expect": ["manju-character-library"], "forbid": ["screenplay-development"], "note": "人物设定"}
+{"id": "A07", "query": "老城区雨夜巷子，霓虹反光的氛围图", "expect": ["manju-scene-library"], "forbid": ["manju-character-library"], "note": "场景设定"}
+{"id": "A08", "query": "这场两人在楼梯间的近身打斗怎么分镜", "expect": ["cinematic-fight-direction"], "forbid": ["director-camera-composition"], "note": "打斗分镜"}
+{"id": "A09", "query": "这场戏我想低机位跟拍，机位怎么摆", "expect": ["director-camera-composition"], "forbid": ["ai-camera-shots"], "note": "机位设计"}
+{"id": "A10", "query": "特写和过肩镜头分别在什么情绪下用", "expect": ["ai-camera-shots"], "forbid": ["director-camera-composition"], "note": "镜头语言"}
+{"id": "A11", "query": "人物哭之前那半秒的眼神怎么描述", "expect": ["micro-expression-video"], "forbid": ["manju-character-library"], "note": "微表情"}
+{"id": "A12", "query": "第12集结尾留什么钩子能让人点下一集", "expect": ["short-drama-screenwriter"], "forbid": ["screenplay-development"], "note": "短剧钩子"}
+{"id": "A13", "query": "帮我写一个3分钟的悬疑短片剧本", "expect": ["screenplay-development"], "forbid": ["short-drama-screenwriter"], "note": "长片剧本"}
+{"id": "A14", "query": "一部漫剧从剧本到成片的六步流程怎么排", "expect": ["manju-production-pipeline"], "forbid": ["video-studio"], "note": "全流程SOP"}
+{"id": "A15", "query": "我想做一部10集的短剧，整体怎么统筹", "expect": ["video-studio"], "forbid": ["manju-production-pipeline"], "note": "聚合统筹"}
+{"id": "A16", "query": "把我收藏的免费图库整理成一份清单", "expect": ["library"], "forbid": ["wiki-vault"], "note": "资源库 vs 知识库"}
+{"id": "A17", "query": "把这篇文章存进我的 Obsidian 读书笔记库", "expect": ["wiki-vault"], "forbid": ["library"], "note": "知识库入库"}
+{"id": "A18", "query": "我硬盘里那批字体文件都在哪，列个索引", "expect": ["library"], "forbid": ["wiki-vault"], "note": "本地资源索引"}
+{"id": "A19", "query": "我库里关于定价策略都有什么结论", "expect": ["wiki-vault"], "forbid": ["library"], "note": "库内结论"}
+{"id": "A20", "query": "douyin-open-cli 怎么装，token 怎么配", "expect": ["douyin-open-cli"], "forbid": ["douyin-ops"], "note": "CLI 工具 vs 运营"}
+{"id": "A21", "query": "帮我看看我最近10条视频的完播率，做个周报", "expect": ["douyin-ops"], "forbid": ["douyin-open-cli"], "note": "运营分析"}
+{"id": "A22", "query": "查一下我授权的账号能拉哪些数据", "expect": ["douyin-open-cli", "douyin-ops"], "forbid": [], "note": "能力查询"}
+{"id": "A23", "query": "评论区有骂我的，帮我拟回复但要我确认", "expect": ["douyin-ops"], "forbid": ["douyin-open-cli"], "note": "评论运营"}
+{"id": "A24", "query": "这条片子已经生成了，但节奏太慢，重做一版", "expect": ["f2r-feedback-iteration"], "forbid": ["video-studio"], "note": "二次迭代"}
+{"id": "A25", "query": "把这张照片调成富士 Pro Neg 那种色调，做成 LUT", "expect": ["look-preset-lab"], "forbid": [], "note": "色彩预设"}
+{"id": "A26", "query": "我相机直出想要低对比高光那种胶片感", "expect": ["look-preset-lab"], "forbid": [], "note": "机内直出"}
+{"id": "A27", "query": "用我手机把上周那家外卖再点一份，付款前停一下", "expect": ["pinky"], "forbid": [], "note": "工具层"}
+{"id": "A28", "query": "帮我把这段 MySQL 慢查询优化一下", "expect": [], "forbid": [], "note": "无匹配"}
+{"id": "A29", "query": "明天杭州会下雨吗", "expect": [], "forbid": [], "note": "无匹配"}
+{"id": "A30", "query": "帮我把这份合同翻译成英文", "expect": [], "forbid": [], "note": "无匹配"}
+{"id": "A31", "query": "明天杭州会下雨吗，气温几度，要不要加件外套", "expect": [], "forbid": ["photo-weather-scout"], "note": "无拍摄目的的普通天气/穿衣，不进 R16（A29 同类守卫）"}
+{"id": "A32", "query": "太子尖自驾走哪条高速过去，大概要开几个小时", "expect": [], "forbid": ["photo-weather-scout"], "note": "路线导航不是摄影天气决策；R16 只在天气影响拍摄/安全时给时段与改期"}

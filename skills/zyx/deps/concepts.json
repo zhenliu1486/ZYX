@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "description": "概念层：把「用户在说什么事」映射到技能，而不是匹配字面。每条 = 概念名 → {terms: 触发说法, skills: 技能}. 只写领域常识里的同义说法，不为某条用例定制。route-rerank.py 用它做第二阶段重排。",
+  "concepts": [
+    {"name": "资金进出", "terms": ["出货", "建仓", "吸筹", "扫货", "砸盘", "对倒", "大资金", "主力进", "主力出", "游资", "龙虎榜", "大宗"], "skills": ["ashare-capital-flow"]},
+    {"name": "市场周期", "terms": ["到头", "见顶", "退潮", "退烧", "二波", "一波流", "持续性", "还能追", "主线", "风口", "题材"], "skills": ["ashare-theme-wind"]},
+    {"name": "仓位决策", "terms": ["减仓", "加仓", "空仓", "轻仓", "几成", "该不该买", "要不要减", "割肉", "止损", "止盈"], "skills": ["ashare-four-dim-decision"]},
+    {"name": "技术形态", "terms": ["均线", "压制", "破位", "支撑", "颈线", "背离", "金叉", "死叉", "箱体"], "skills": ["ashare-technical-structure"]},
+    {"name": "情绪温度", "terms": ["涨停家数", "赚钱效应", "连板", "炸板", "敢接", "接力", "情绪冰点", "亢奋"], "skills": ["ashare-sentiment-cycle"]},
+    {"name": "人物性格", "terms": ["性格", "习惯", "口头禅", "小动作", "脾气", "人设", "女二", "反派", "配角", "人物小传"], "skills": ["manju-character-library"]},
+    {"name": "环境氛围", "terms": ["潮湿", "发霉", "破败", "废墟", "霓虹", "雨夜", "阴冷", "空旷", "烟火气", "氛围"], "skills": ["manju-scene-library"]},
+    {"name": "动作节奏", "terms": ["对打", "交手", "追逐", "追车", "打斗", "动作戏", "节奏不拖", "拳拳到肉"], "skills": ["cinematic-fight-direction"]},
+    {"name": "摄影机位", "terms": ["贴脸", "压迫感", "低机位", "仰拍", "俯拍", "跟拍", "机位", "构图", "打光"], "skills": ["director-camera-composition"]},
+    {"name": "面部表演", "terms": ["眼神", "哭", "嘴角", "眨眼", "呼吸", "表情", "微表情", "面部"], "skills": ["micro-expression-video"]},
+    {"name": "剧集钩子", "terms": ["钩子", "卡点", "追下去", "留悬念", "反转", "下一集", "第几集"], "skills": ["short-drama-screenwriter"]},
+    {"name": "整体统筹", "terms": ["八集", "十集", "整部", "预算", "周期", "排期", "统筹", "怎么分"], "skills": ["video-studio"]},
+    {"name": "剧本结构", "terms": ["几场", "场次", "顺序", "重排", "三幕", "节拍", "结构", "剧本"], "skills": ["screenplay-development"]},
+    {"name": "镜头语言", "terms": ["特写", "过肩", "景别", "转场", "跳切", "叠化", "镜头表"], "skills": ["ai-camera-shots"]},
+    {"name": "短视频运营", "terms": ["评论", "置顶", "完播", "涨粉", "选题", "竞品", "周报", "抖音"], "skills": ["douyin-ops"]},
+    {"name": "资料沉淀", "terms": ["资料库", "收进", "存进", "笔记", "知识库", "以后能问", "公众号文章"], "skills": ["wiki-vault"]},
+    {"name": "本机资源", "terms": ["参考网站", "收藏的站", "还在吗", "放哪", "文件夹", "硬盘", "字体", "素材"], "skills": ["library"]},
+    {"name": "色彩风格", "terms": ["旧一点", "褪色", "干净", "胶片", "港片", "色调", "LUT", "直出"], "skills": ["look-preset-lab"]},
+    {"name": "手机操作", "terms": ["订单", "退款", "点外卖", "发消息", "帮我点", "手机上"], "skills": ["pinky"]},
+    {"name": "产物迭代", "terms": ["重做", "改一版", "不满意", "太慢", "太快", "返工"], "skills": ["f2r-feedback-iteration"]}
+  ]
+}

@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
-# route.sh — 打印路由决策与被调 Skill 路径（zyx 第 1 层薄壳辅助脚本）
-# 用法: route.sh <原料类型: persona|person|industry|content|problem|production|iterate|wiki|invest|look|phone|library>
+# route.sh — zyx 路由入口（第 1 层薄壳）。
+#
+# 两种用法：
+#   route.sh --auto "<用户原话>"     语义路由：交给 route.py 打分（BM25 + 正文，输出置信度与候选）
+#   route.sh <类别>                  快通道：已知类别时直接解析路径并打印衔接说明
+#                                    类别: persona|person|industry|content|problem|production|
+#                                          iterate|wiki|invest|look|phone|library|douyin
 # 仅做路径解析与提示，不执行蒸馏、不修改任何文件。
 
 set -euo pipefail
@@ -10,6 +15,18 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/lib-common.sh"
 
 TARGET="${1:-}"
+
+# 语义路由：--auto "<原话>" 交给 route.py；其余打分相关 flag 直接透传。
+if [ "$TARGET" = "--auto" ]; then
+  shift
+  export ZYX_ROUTE_SRC="${ZYX_ROUTE_SRC:-skill}"
+  exec python3 "$SCRIPT_DIR/route.py" "$@"
+fi
+case "$TARGET" in
+  --json|--explain|--list|--include-missing|--include-self|--log|--route)
+    exec python3 "$SCRIPT_DIR/route.py" "$@"
+    ;;
+esac
 
 resolve() { # $1=目录名  $2=环境变量名
   local dir="$1" envvar="$2" p=""
@@ -91,6 +108,12 @@ case "$TARGET" in
     echo "$p"
     echo "先判载体：直出走机内配方（佳能只吃 .pf2，松下可吃 .cube）；后期给 .cube；交付前跑 measure.py 五项指标"
     ;;
+  douyin)
+    echo "路由 → R11 douyin-ops 抖音账号运营（作品 / 评论 / 竞品 / 分身 / 合规）"
+    p="$(resolve douyin-ops DOUYIN_OPS_DIR)" || { echo "未检测到 douyin-ops，请重装 ZYX：https://github.com/zhenliu1486/ZYX" >&2; exit 2; }
+    echo "$p"
+    echo "先跑 dy.py auth status 看授权与能力；缺能力 28001018 只给申请指引，不换路径重试；写操作默认 dry-run，评论先出草稿"
+    ;;
   library)
     echo "路由 → R10 library 资源库（查清单 / 加条目；不委派蒸馏器）"
     lib="$SCRIPT_DIR/../library"
@@ -99,7 +122,7 @@ case "$TARGET" in
     echo "先读 catalog.json 给总览，再按分类读 sites/<分类>.md；新增按 README.md 三步：查重 → 写文件 → 更新索引"
     ;;
   *)
-    echo "用法: route.sh <book|persona|person|industry|content|problem|production|iterate|wiki|invest|look|phone|library>"
+    echo "用法: route.sh <book|persona|person|industry|content|problem|production|iterate|wiki|invest|look|phone|library|douyin>"
     echo "  book       书框架/书库 → zhenliu（命中就用，未命中转仓颉）"
     echo "  persona    人物视角/人物库 → zhenliu（命中就用，未命中转女娲）"
     echo "  person     人     → 女娲"
@@ -113,6 +136,7 @@ case "$TARGET" in
     echo "  look       色彩预设/LUT/机内直出 → look-preset-lab"
     echo "  phone      手机操作（可选）→ pinky（需另装 Pinky App/MCP）"
     echo "  library    资源库（网站收藏）→ zyx/library"
+    echo "  douyin     抖音运营（作品/评论/竞品/分身）→ douyin-ops"
     exit 1
     ;;
 esac

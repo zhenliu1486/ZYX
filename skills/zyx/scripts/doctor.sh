@@ -7,6 +7,7 @@
 # 选项:
 #   --online   额外做上游网络可达性检查（默认离线，避免自检被网络拖慢）。
 #   --full     额外跑 R7 知识库端到端自测与 Look Gate 自测（临时目录，不碰真实产物）。
+#   --profile <minimal|content|invest|all>  按安装档位判必需项（默认取清单 default_profile）。
 
 set -uo pipefail
 
@@ -17,12 +18,20 @@ source "$SCRIPT_DIR/lib-common.sh"
 
 ONLINE=0
 FULL=0
-for arg in "$@"; do
-  case "$arg" in
+PROFILE="${ZYX_PROFILE:-}"
+while [ $# -gt 0 ]; do
+  case "$1" in
     --online) ONLINE=1 ;;
     --full) FULL=1 ;;
+    --profile) PROFILE="${2:-}"; shift ;;
+    --profile=*) PROFILE="${1#--profile=}" ;;
+    *) echo "未知参数: $1" >&2; exit 2 ;;
   esac
+  shift
 done
+if [ -z "$PROFILE" ]; then
+  PROFILE="$(python3 "$SCRIPT_DIR/deps.py" default-profile 2>/dev/null || echo minimal)"
+fi
 
 warn=0
 fail=0
@@ -36,7 +45,7 @@ check_cmd() { # $1=命令 $2=用途
   fi
 }
 
-echo "===== zyx 就绪自检 $(date '+%Y-%m-%d %H:%M') ====="
+echo "===== zyx 就绪自检 $(date '+%Y-%m-%d %H:%M')（档位: $PROFILE） ====="
 echo "zyx 目录: $ZYX_DIR"
 echo
 
@@ -47,23 +56,37 @@ check_cmd curl "远端版本/网络可达性检查"
 command -v python3 >/dev/null 2>&1 && echo "  ✅ python3 $(python3 --version 2>/dev/null | awk '{print $2}')" || echo "  ℹ 未装 python3（仓颉脚本/PY 依赖需要时再补）"
 echo
 
-echo "## 2. 依赖安装状态（清单: deps/manifest.json）"
-# 读取清单行：id|dir|source|required|parent|url|install|notes
+echo "## 2. 依赖安装状态（清单: deps/manifest.json；档位: $PROFILE）"
+# 读取清单行：id|dir|source|required_in(逗号分隔)|parent|url|install|notes
+# 档位语义：required_in 含当前档位名（或当前档位是 all）才判 ❌；否则只提示，不算未就绪。
 while IFS=$'\x1f' read -r id dir source required parent url install notes; do
   [ -z "$dir" ] && continue
+  if [ "$source" = "internal" ]; then
+    if [ -e "$ZYX_DIR/$dir" ]; then
+      echo "  ✅ [$id] $dir（zyx 内置子目录）"
+    else
+      echo "  ❌ [$id] $dir 缺失（zyx 内部目录；重跑 install.sh）"
+      fail=1
+    fi
+    continue
+  fi
   p="$(find_local "$dir" || true)"
   if [ -n "$p" ]; then
     echo "  ✅ [$id] $dir → $p"
+    continue
+  fi
+  need=0
+  [ "$PROFILE" = "all" ] && [ -n "$required" ] && need=1
+  case ",$required," in *",$PROFILE,"*) need=1 ;; esac
+  if [ "$need" -eq 1 ]; then
+    echo "  ❌ [$id] $dir 未安装（档位 $PROFILE 必需）。安装: $install"
+    fail=1
   else
-    if [ "$required" = "1" ]; then
-      echo "  ❌ [$id] $dir 未安装（必需）。安装: $install"
-      fail=1
-    else
-      echo "  ⚠ [$id] $dir 未安装（可选）。$install"
-      warn=1
-    fi
+    echo "  ℹ [$id] $dir 未安装（档位 $PROFILE 不要求）。需要时装: $install"
+    warn=1
   fi
 done < <(python3 "$SCRIPT_DIR/deps.py" deps)
+echo "  ℹ 档位：minimal（默认，仅内置）/ content（+女娲/大师/仓颉）/ invest（+R8）/ all（全部）；详见 deps/manifest.json profiles"
 echo
 
 echo "## 2b. Pinky（R0 手机操作，可选）"
@@ -308,6 +331,34 @@ if [ -f "$SCRIPT_DIR/deps.py" ]; then
       warn=1
     fi
   done < <(python3 "$SCRIPT_DIR/deps.py" retired)
+fi
+echo
+
+echo "## 14. 路由质量与冲突"
+if [ -f "$SCRIPT_DIR/route-eval.py" ]; then
+  echo "  ## 路由回归（本机已装技能）"
+  eval_out="$(python3 "$SCRIPT_DIR/route-eval.py" 2>&1)"; eval_rc=$?
+  echo "$eval_out" | tail -4
+  if [ "$eval_rc" -ne 0 ]; then
+    echo "  ⚠ 路由回归未达标；用 python3 $SCRIPT_DIR/route-eval.py --verbose 看明细"
+    warn=1
+  fi
+else
+  echo "  ⚠ 缺 route-eval.py，跳过路由回归"
+  warn=1
+fi
+if [ -f "$SCRIPT_DIR/conflict-lint.py" ]; then
+  echo "  ## 冲突体检"
+  python3 "$SCRIPT_DIR/conflict-lint.py" --warn-only 2>&1 | tail -8
+fi
+echo
+
+echo "## 15. 私有覆盖层（local/）"
+if [ -d "$ZYX_DIR/local" ]; then
+  n_local="$(find "$ZYX_DIR/local" -name 'SKILL.md' 2>/dev/null | wc -l | tr -d ' ')"
+  echo "  ✅ local/ 存在（私有技能 ${n_local:-0} 个；安装与更新都不覆盖）"
+else
+  echo "  ℹ 无 local/ 目录；要放私有路由补充或私有技能时新建即可（不会被更新覆盖）"
 fi
 echo
 

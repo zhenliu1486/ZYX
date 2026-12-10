@@ -2,7 +2,7 @@
 # artifact-dir.sh — 按规范创建产物目录并返回规范路径。
 # 规则：产物根/<来源 Skill 子目录>/<产物 slug>[-日期后缀]/
 # 用法:
-#   bash artifact-dir.sh <来源: nuwa|master|cangjie|dbs|video|f2r|wiki|look> <产物名> [--date YYYYMMDD] [--create]
+#   bash artifact-dir.sh <来源: nuwa|master|cangjie|dbs|video|f2r|wiki|look|bgm> <产物名> [--date YYYYMMDD] [--create]
 # 不加 --create 只返回规范路径；--create 才创建目录。
 # 退出码: 0 成功；1 参数错误；2 命名不合法。
 
@@ -15,7 +15,7 @@ source "$SCRIPT_DIR/desktop-dir.sh"
 # 来源 → 一级子目录名（用 case 映射，兼容 macOS 自带 Bash 3.2，不用关联数组）
 source_subdir() {
   case "$1" in
-    nuwa|master|cangjie|dbs|video|f2r|wiki|look) echo "$1" ;;
+    nuwa|master|cangjie|dbs|video|f2r|wiki|look|bgm) echo "$1" ;;
     *) echo "" ;;
   esac
 }
@@ -38,13 +38,13 @@ while [ $# -gt 0 ]; do
 done
 
 if [ -z "$SOURCE" ] || [ -z "$PRODUCT" ]; then
-  echo "用法: artifact-dir.sh <来源: nuwa|master|cangjie|dbs|video|f2r|wiki|look> <产物名> [--date YYYYMMDD] [--create]" >&2
+  echo "用法: artifact-dir.sh <来源: nuwa|master|cangjie|dbs|video|f2r|wiki|look|bgm> <产物名> [--date YYYYMMDD] [--create]" >&2
   exit 1
 fi
 
 subdir="$(source_subdir "$SOURCE")"
 if [ -z "$subdir" ]; then
-  echo "未知来源: $SOURCE（可选: nuwa|master|cangjie|dbs|video|f2r|wiki|look）" >&2
+  echo "未知来源: $SOURCE（可选: nuwa|master|cangjie|dbs|video|f2r|wiki|look|bgm）" >&2
   exit 1
 fi
 

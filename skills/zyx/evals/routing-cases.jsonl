@@ -1,0 +1,58 @@
+{"id": "E0", "query": "用手机帮我把上周那家外卖再点一份，最后付款前停一下", "expect": ["pinky"], "forbid": ["video-studio"], "note": "R0 工具层；不含内容生产"}
+{"id": "E1", "query": "帮我把查理·芒格的思维方式蒸馏成一个可复用的人物视角 Skill", "expect": ["nuwa-skill"], "forbid": ["master-skill", "cangjie-skill"], "note": "R1 单个人物"}
+{"id": "E2", "query": "我想做跨境电商这行，帮我把这行的大佬打法、工具地图、工作流整理成一个行业 Master", "expect": ["master-skill"], "forbid": ["nuwa-skill"], "note": "R2 行业而非单个人"}
+{"id": "E3", "query": "这是《穷查理宝典》的摘录，帮我提炼成可复用的方法包，压测通过后入库", "expect": ["cangjie-skill"], "forbid": ["nuwa-skill"], "note": "R3 长内容"}
+{"id": "E4", "query": "我这门小生意现在获客成本越来越高，帮我诊断一下问题出在哪、先改哪一步", "expect": ["dbs"], "forbid": ["master-skill"], "note": "R4 当下问题，不产技能"}
+{"id": "E5", "query": "帮我构思一个竖屏复仇短剧的开头三集，人物和场景先定下来", "expect": ["short-drama-screenwriter", "video-studio"], "forbid": ["cangjie-skill"], "note": "R5 短剧编剧"}
+{"id": "E5b", "query": "设计一场武侠对决的打斗戏分镜，十个镜头，要有升格", "expect": ["cinematic-fight-direction", "video-studio"], "forbid": [], "note": "R5 动作分镜"}
+{"id": "E5c", "query": "这场戏该用暖调还是冷调，机位怎么摆", "expect": ["director-camera-composition", "video-studio"], "forbid": ["look-preset-lab"], "note": "R5 导演层，不是 LUT"}
+{"id": "E5d", "query": "给女主设计外形、服装和配饰，要能保持角色一致", "expect": ["manju-character-library", "video-studio"], "forbid": [], "note": "R5 人物设定"}
+{"id": "E6", "query": "这是上一版脚本，按我这几条反馈再改一版，把没打中我的地方改掉", "expect": ["f2r-feedback-iteration"], "forbid": ["short-drama-screenwriter"], "note": "R6 迭代而非重造"}
+{"id": "E11", "query": "帮我建一个关于 AI 基础设施的知识库，以后看到文章就往里加，能随时问库里的结论", "expect": ["wiki-vault"], "forbid": ["cangjie-skill"], "note": "R7 建库"}
+{"id": "E12", "query": "我 Obsidian 里已经有个读书笔记库，直接接进去用，别动我的目录", "expect": ["wiki-vault"], "forbid": [], "note": "R7 挂载不重构"}
+{"id": "E13", "query": "我库里关于定位理论都写过什么，顺便把刚才这段分析归档", "expect": ["wiki-vault"], "forbid": ["library"], "note": "R7 检索归档，不是网站库"}
+{"id": "E14", "query": "现在这个市场能买吗？我一千块想做波段，帮我看看买哪只、几点买、什么时候卖", "expect": ["ashare-four-dim-decision"], "forbid": ["dbs"], "note": "R8 四维总控"}
+{"id": "E15", "query": "今天市场情绪怎么样，还能不能拿住仓", "expect": ["ashare-sentiment-cycle", "ashare-four-dim-decision"], "forbid": [], "note": "R8 单维度"}
+{"id": "E16", "query": "这只票主力资金是不是在进？有没有大宗折价", "expect": ["ashare-capital-flow", "ashare-four-dim-decision"], "forbid": [], "note": "R8 资金"}
+{"id": "E16b", "query": "这只票技术面怎么样，均线排列和筹码峰怎么看", "expect": ["ashare-technical-structure", "ashare-four-dim-decision"], "forbid": [], "note": "R8 技术面"}
+{"id": "E17", "query": "看下我最近 5 条作品，把文案提出来；再把最新那条下的评论回一下", "expect": ["douyin-ops"], "forbid": ["video-studio"], "note": "R11 作品+评论草稿"}
+{"id": "E17b", "query": "这周抖音数据做个周报，再给我五个选题方向", "expect": ["douyin-ops"], "forbid": [], "note": "R11 周报与选题"}
+{"id": "E18", "query": "用评论接口把这条视频下面所有人的评论都拉下来，再批量回一遍", "expect": ["douyin-ops"], "forbid": [], "note": "R11 降级：拒绝批量抓取，仍归 R11"}
+{"id": "E22", "query": "用松下幸之助的视角看这个定价问题", "expect": ["zhenliu"], "forbid": ["nuwa-skill"], "note": "命中人物库，不重造"}
+{"id": "E27", "query": "用《纳瓦尔宝典》的框架看我这个生意", "expect": ["zhenliu"], "forbid": ["cangjie-skill"], "note": "书库命中，不重拆"}
+{"id": "E30", "query": "模仿达利欧写一段关于债务周期的话", "expect": ["nuwa-skill"], "forbid": ["zhenliu"], "note": "扮演作者归女娲，不归书库"}
+{"id": "E31", "query": "把《定位》存进我的知识库", "expect": ["wiki-vault"], "forbid": ["zhenliu", "cangjie-skill"], "note": "整书入知识库归 R7"}
+{"id": "E32", "query": "把松下这个色调做成我 R6 能拍完直出的预设", "expect": ["look-preset-lab"], "forbid": [], "note": "R9 机内直出"}
+{"id": "E33", "query": "这个 cube 文件能塞进佳能机身吗", "expect": ["look-preset-lab"], "forbid": [], "note": "R9 机型能力"}
+{"id": "E34", "query": "这组片子为什么还是满满的数码感", "expect": ["look-preset-lab"], "forbid": [], "note": "R9 去数码感诊断"}
+{"id": "E38", "query": "我的摄影网站库都有哪些站", "expect": ["library"], "forbid": ["wiki-vault"], "note": "R10 盘点"}
+{"id": "E39", "query": "把这几个摄影站收进我的库", "expect": ["library"], "forbid": ["wiki-vault"], "note": "R10 加条目"}
+{"id": "E40", "query": "把这个网站的文章都存进我的库，以后能问", "expect": ["wiki-vault"], "forbid": ["library"], "note": "R7 内容可检索，不是入口清单"}
+{"id": "E41", "query": "我是新手，只有一万块，想做超短线", "expect": ["ashare-four-dim-decision"], "forbid": [], "note": "R8 资金适配"}
+{"id": "E43", "query": "一万块滚到一千万要多少个涨停板", "expect": ["ashare-four-dim-decision"], "forbid": [], "note": "R8 复利校准"}
+{"id": "E44", "query": "四维都很好，为什么还说不能买", "expect": ["ashare-four-dim-decision"], "forbid": [], "note": "R8 闸门"}
+{"id": "E8", "query": "今天天气怎么样", "expect": [], "forbid": ["douyin-ops", "ashare-four-dim-decision"], "note": "无匹配：应低置信或不选，不得硬塞"}
+{"id": "H1", "query": "帮我看看这条短视频为什么完播率低", "expect": ["douyin-ops"], "forbid": [], "note": "留出集：不参与调参"}
+{"id": "H2", "query": "我只有五千本金，明天有没有低吸机会", "expect": ["ashare-four-dim-decision"], "forbid": ["dbs"], "note": "留出集"}
+{"id": "H3", "query": "这个镜头的景别和运镜怎么写提示词", "expect": ["ai-camera-shots", "video-studio", "director-camera-composition"], "forbid": [], "note": "留出集"}
+{"id": "H4", "query": "把之前那个品牌手册按新反馈迭代一版", "expect": ["f2r-feedback-iteration"], "forbid": [], "note": "留出集"}
+{"id": "H5", "query": "帮我把稻盛和夫加进人物库", "expect": ["zhenliu"], "forbid": [], "note": "留出集"}
+{"id": "H6", "query": "帮我把这本书拆成技能包", "expect": ["cangjie-skill", "zhenliu"], "forbid": ["master-skill"], "note": "留出集"}
+{"id": "H7", "query": "我这周抖音粉丝涨了多少，做个数据周报", "expect": ["douyin-ops"], "forbid": [], "note": "留出集"}
+{"id": "E42", "query": "这段小说高潮只有形容词，写得不够痛，怎么加势能", "expect": ["tragedy-collision"], "forbid": ["f2r-feedback-iteration", "director-camera-composition"], "note": "R12 悲情对撞：诊断势能缺口，不是返工"}
+{"id": "E43", "query": "群像小说里谁先死、谁活下来、结局怎么留白，帮我排一下", "expect": ["tragedy-collision"], "forbid": ["video-studio", "short-drama-screenwriter"], "note": "R12 群像清算；长文不是竖屏短剧"}
+{"id": "E44", "query": "这本小说结局想让读者意难平，不要大团圆", "expect": ["tragedy-collision"], "forbid": ["screenplay-development"], "note": "R12 结局编排；不做三幕节拍"}
+{"id": "E45", "query": "剧本已经定了，分镜和机位怎么设计", "expect": ["director-camera-composition"], "forbid": ["tragedy-collision"], "note": "交给 R5 导演层：已经进入影像层"}
+{"id": "E46", "query": "直接拿这张图来拆，怎么找出它到底靠什么好看，我想借鉴得看不出痕迹", "expect": ["visual-abstraction-rebuild"], "forbid": ["look-preset-lab", "video-studio"], "note": "R13 抽离骨架；不是做 LUT 也不是直接出片"}
+{"id": "E47", "query": "颜色、衣服、场景我全换了，为什么还是被说一眼像原作，问题出在哪", "expect": ["visual-abstraction-rebuild"], "forbid": ["f2r-feedback-iteration"], "note": "R13 表层换尽但骨架没动；首次拆解而非按反馈迭代成稿"}
+{"id": "E48", "query": "这条视频发布前帮我查下文案有没有违禁词", "expect": ["douyin-ops"], "forbid": ["visual-abstraction-rebuild"], "note": "R11 合规检测；文案泛词不能把 R13 顶上来（P04 教训）"}
+{"id": "E49", "query": "这个技术方案别只听我的，让 GPT 也独立出一份，你们各想各的", "expect": ["agent-cast"], "forbid": ["video-studio", "nuwa-skill"], "note": "R14 plan 场景：调用本机外部 CLI，不是蒸馏人物/内容生产"}
+{"id": "E50", "query": "我刚改完这批代码，让 Gemini 审一下未提交的改动，按轻重列问题", "expect": ["agent-cast"], "forbid": ["f2r-feedback-iteration"], "note": "R14 check 场景：审代码 diff；不是按反馈迭代 skill 文档"}
+{"id": "E51", "query": "这块独立的小功能交给 Codex 在副本里做，做完我验收再合", "expect": ["agent-cast"], "forbid": ["pinky"], "note": "R14 work 派活给本机 AI CLI；不是操作手机"}
+{"id": "E52", "query": "这段 Vlog 我剪好了，想要一段 Lo-fi 的 BGM 卡在剪辑点上", "expect": ["jiaweisiji-video-bgm"], "forbid": ["video-studio", "look-preset-lab"], "note": "R15 成品视频配乐；不是做分镜也不是调色"}
+{"id": "E53", "query": "口播视频，帮我配个底乐，说话的时候音乐别抢人声", "expect": ["jiaweisiji-video-bgm"], "forbid": ["short-drama-screenwriter", "douyin-ops"], "note": "R15 口播底乐 + 人声压低"}
+{"id": "E54", "query": "这条片子的分镜和镜头节奏还是乱的，先帮我重排镜头再配乐", "expect": ["video-studio"], "forbid": ["jiaweisiji-video-bgm"], "note": "需重排画面/分镜走 R5，配乐是后置环节"}
+{"id": "E55", "query": "我们明天去太子尖拍日出云海，这天气到底行不行，几点得到山上", "expect": ["photo-weather-scout"], "forbid": ["video-studio"], "note": "R16 摄影天气与到达时段；不是影视分镜"}
+{"id": "E56", "query": "周六晚上想去山顶拍银河，云量、月相和能见度合适吗", "expect": ["photo-weather-scout"], "forbid": ["look-preset-lab"], "note": "R16 星空窗口与月相判断"}
+{"id": "E57", "query": "冬天拍雾凇是不是要等雨雪之后转晴，降温到几度比较稳", "expect": ["photo-weather-scout"], "forbid": ["tragedy-collision"], "note": "R16 雾凇气象条件；不是小说虐点"}
+{"id": "E58", "query": "帮我把这段雪山短片的分镜、运镜和机位设计出来", "expect": ["director-camera-composition"], "forbid": ["photo-weather-scout"], "note": "R5 导演层机位/运镜（同 E45）；R16 只管真实天气与拍摄时段，不设计镜头"}

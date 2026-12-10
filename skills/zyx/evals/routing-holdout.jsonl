@@ -1,0 +1,5 @@
+{"id":"K1","query":"我妈让我给她拍个短视频，教她怎么用手机下单买菜","expect":["pinky"],"forbid":[],"note":"留出集，不参与调参"}
+{"id":"K2","query":"这份行业报告太长了，帮我压成一页能用的方法论","expect":["cangjie-skill","master-skill"],"forbid":[],"note":"留出集"}
+{"id":"K3","query":"帮我把这个 LUT 转成佳能机身能用的","expect":["look-preset-lab"],"forbid":[],"note":"留出集"}
+{"id":"K4","query":"下周大盘怎么走，我该不该减仓","expect":["ashare-four-dim-decision","ashare-theme-wind"],"forbid":["dbs"],"note":"留出集"}
+{"id":"K5","query":"把我博客里的文章整理进知识库","expect":["wiki-vault"],"forbid":["library"],"note":"留出集"}

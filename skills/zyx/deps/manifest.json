@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "zyx_version": "1.12.2",
-  "description": "ZYX 路由调度台的依赖声明清单。doctor / updater / install 脚本统一从本文件读取，不在脚本里硬编码依赖清单。",
+  "zyx_version": "1.25.0",
+  "description": "ZYX 路由调度台的依赖声明清单。doctor / updater / install / route.py 统一从本文件读取，不在脚本里硬编码依赖清单。git 依赖可填 pin（完整 sha）锁定版本；updater 每次写 state/deps-lock.json 记录实际 HEAD。 card 字段是给路由器用的技能卡（80–120 字），替代长正文做路由。 produces/consumes 声明产物交接契约，handoff.py 据此给出上下游。",
   "host_dirs": [
     "$HOME/.claude/skills",
     "$HOME/.openclaw/skills",
@@ -24,18 +24,27 @@
       "parent": null,
       "url": "https://github.com/DIYgod/pinky",
       "install": "随 ZYX 仓库内置；实际使用还需安装 Pinky 桌面端、连接手机，并在宿主接入 pinky MCP。步骤见 skills/pinky/SETUP.md",
-      "notes": "Apache-2.0，上游 commit 6933257；ZYX 只路由，不替代 Pinky 的手机授权与人工审批。"
+      "notes": "Apache-2.0，上游 commit 6933257；ZYX 只路由，不替代 Pinky 的手机授权与人工审批。",
+      "keywords": "手机 真机 点外卖 发微信 刷App 手机自动化 上手操作 付款前确认 截图",
+      "required_in": [],
+      "card": "用手机完成真实 App 上的操作：点外卖、订票、发消息、刷页面。不产出内容，不做分析；涉及账号密码时必须让本人确认。典型：帮我点一份外卖、手机上把这个提交了。"
     },
     {
       "id": "R1",
       "route": "人（思维方式 / 名人 OS）",
       "dir": "nuwa-skill",
       "source": "git",
-      "required": true,
       "parent": null,
       "url": "https://github.com/alchaincyf/nuwa-skill",
       "install": "git clone https://github.com/alchaincyf/nuwa-skill",
-      "notes": "人物视角蒸馏器；R2 大师 Phase3 会内部委派给它。"
+      "notes": "人物视角蒸馏器；R2 大师 Phase3 会内部委派给它。",
+      "keywords": "人物视角 思维方式 名人 名人OS 蒸馏一个人 某人的思路 向某人学 模仿谁 决策视角 模仿 扮演 像他那样想 作者口吻 这个人怎么看",
+      "required_in": [
+        "content",
+        "all"
+      ],
+      "pin": null,
+      "card": "把某个人物的思维方式蒸馏成可复用的视角 Skill。对象是单个人（名人/作者/角色）。不做行业整体、不做拆书。典型：把芒格的思维方式做成 Skill。"
     },
     {
       "id": "R1-lib",
@@ -46,40 +55,60 @@
       "parent": null,
       "url": "https://github.com/zhenliu1486/zhenliu",
       "install": "git clone https://github.com/zhenliu1486/zhenliu && cd zhenliu && bash scripts/install.sh",
-      "notes": "R1/R3 的前置闸门：人物类请求先查人物库，书类请求先查书库；命中直接读，未命中转女娲／仓颉，造完回库登记。装上则优先查库，未装时 R1/R3 照常工作。"
+      "notes": "R1/R3 的前置闸门：人物类请求先查人物库，书类请求先查书库；命中直接读，未命中转女娲／仓颉，造完回库登记。装上则优先查库，未装时 R1/R3 照常工作。",
+      "keywords": "人物库 书库 已蒸馏 查库 用某人的视角 用一本书的框架 书里怎么说 用他的视角 有没有这本书",
+      "required_in": [],
+      "pin": null,
+      "card": "查已蒸馏好的人物包与书的框架，先查库再决定要不要重造。典型：库里有没有 XX 的视角、之前蒸馏过谁。"
     },
     {
       "id": "R2",
       "route": "细分行业",
       "dir": "master-skill",
       "source": "git",
-      "required": true,
       "parent": null,
       "url": "https://github.com/swaylq/master-skill",
       "install": "git clone https://github.com/swaylq/master-skill",
-      "notes": "行业 Master OS 蒸馏器。"
+      "notes": "行业 Master OS 蒸馏器。",
+      "keywords": "细分行业 行业打法 行业地图 行业Master 产业链 这行怎么做 行业方法论 竞品格局",
+      "required_in": [
+        "content",
+        "all"
+      ],
+      "pin": null,
+      "card": "把一个细分行业做成 Master：大佬打法、工具地图、工作流、产业链。对象是行业不是个人。典型：跨境电商这行怎么做、这行的玩家和工具。"
     },
     {
       "id": "R3",
       "route": "长内容（书/视频/播客/课程/访谈）",
       "dir": "cangjie-skill",
       "source": "git",
-      "required": true,
       "parent": null,
       "url": "https://github.com/kangarooking/cangjie-skill",
       "install": "git clone https://github.com/kangarooking/cangjie-skill",
-      "notes": "长内容方法论蒸馏器；本体另需 Python 3.10+ 与 PyYAML。"
+      "notes": "长内容方法论蒸馏器；本体另需 Python 3.10+ 与 PyYAML。",
+      "keywords": "长内容 拆书 书摘 提炼方法 方法论 播客 课程 访谈 文字稿 转写 书框架 摘录 提炼 方法包 长文 字幕 逐字稿 一本书的框架 拆成 技能包 书拆 这本书",
+      "required_in": [
+        "content",
+        "all"
+      ],
+      "pin": null,
+      "card": "把长内容（书/播客/课程/访谈）拆成结构化技能与方法。典型：把这本书拆成可执行方法、把这段访谈提炼成流程。"
     },
     {
       "id": "R4",
       "route": "当下问题（诊断/文案/决策/协作）",
       "dir": "dbs",
       "source": "npx",
-      "required": true,
       "parent": null,
       "url": "https://github.com/dontbesilent2025/dbskill",
       "install": "npx -y skills add dontbesilent2025/dbskill -g --all",
-      "notes": "dbs 主调度台及子技能；目录式安装，更新器只比对版本不自动覆盖。"
+      "notes": "dbs 主调度台及子技能；目录式安装，更新器只比对版本不自动覆盖。",
+      "keywords": "当下问题 诊断 生意 获客 定价 转化 文案 决策 复盘 协作 派单 咨询 获客成本 增长 转化率 复购 定位 选品",
+      "required_in": [
+        "all"
+      ],
+      "card": "诊断当下的具体问题：文案不行、生意卡住、决策纠结、协作冲突。不做长期知识沉淀。典型：我这段文案为什么没人点、这个决定该怎么选。"
     },
     {
       "id": "R5",
@@ -90,7 +119,17 @@
       "parent": null,
       "url": null,
       "install": "随 ZYX 仓库内置，安装器自动复制",
-      "notes": "R5 聚合入口，内部路由到 9 个内置子技能 + 1 个可选外部词汇包。"
+      "notes": "R5 聚合入口，内部路由到 9 个内置子技能 + 1 个可选外部词汇包。",
+      "required_in": [],
+      "hub": true,
+      "hub_note": "聚合/总控层：子技能被命中时，入口应回到本层统一编排",
+      "card": "影视/短剧/漫剧的整体统筹：一部片子怎么规划、多个环节怎么串、预算与周期怎么排。单个环节的细节执行（分镜、机位、人设、场景、打斗）交给子技能。典型：10 集短剧整体怎么统筹。",
+      "produces": [
+        "制作方案"
+      ],
+      "consumes": [
+        "剧本初稿"
+      ]
     },
     {
       "id": "R5-script",
@@ -101,7 +140,18 @@
       "parent": "video-studio",
       "url": null,
       "install": "随 ZYX 仓库内置，安装器自动复制",
-      "notes": "三幕结构/英雄之旅/救猫咪节拍表/人物弧光。"
+      "notes": "三幕结构/英雄之旅/救猫咪节拍表/人物弧光。",
+      "required_in": [],
+      "keywords": "写剧本 短片 悬疑 故事大纲 三幕 人物弧光 节拍表 长片 分钟短片",
+      "card": "故事与剧本开发：三幕结构、人物弧光、节拍表、长片与短片剧本。不做竖屏短剧的钩子套路。典型：写一个 3 分钟悬疑短片剧本、搭故事框架。",
+      "produces": [
+        "剧本初稿",
+        "节拍表"
+      ],
+      "consumes": [
+        "故事梗概",
+        "人物小传"
+      ]
     },
     {
       "id": "R5-drama",
@@ -112,7 +162,17 @@
       "parent": "video-studio",
       "url": null,
       "install": "随 ZYX 仓库内置，安装器自动复制",
-      "notes": "女频/男频套路、开头钩子、反转节奏、集尾悬念。"
+      "notes": "女频/男频套路、开头钩子、反转节奏、集尾悬念。",
+      "required_in": [],
+      "card": "竖屏短剧编剧：开头钩子、每集反转、结尾留悬念、女频男频套路。典型：第 12 集结尾留什么钩子、这集怎么反转。",
+      "produces": [
+        "分集脚本",
+        "钩子清单"
+      ],
+      "consumes": [
+        "故事梗概",
+        "人设"
+      ]
     },
     {
       "id": "R5-char",
@@ -123,7 +183,17 @@
       "parent": "video-studio",
       "url": null,
       "install": "随 ZYX 仓库内置，安装器自动复制",
-      "notes": "角色外貌/服装配饰/群像/批量人物提示词/角色一致性。"
+      "notes": "角色外貌/服装配饰/群像/批量人物提示词/角色一致性。",
+      "required_in": [],
+      "keywords": "人物设定 角色设定 反派 主角 人设 性格 配角 人物小传 反复用",
+      "card": "人物设定资产：外貌、性格、服装、配饰、口头禅、人物小传，要求可复用且跨集一致。典型：给反派写个人设、女主第二套衣服什么风格。",
+      "produces": [
+        "人设卡",
+        "服装清单"
+      ],
+      "consumes": [
+        "人物小传"
+      ]
     },
     {
       "id": "R5-scene",
@@ -134,7 +204,16 @@
       "parent": "video-studio",
       "url": null,
       "install": "随 ZYX 仓库内置，安装器自动复制",
-      "notes": "背景/环境/分镜场景图/时间天气氛围场景。"
+      "notes": "背景/环境/分镜场景图/时间天气氛围场景。",
+      "required_in": [],
+      "card": "场景设定资产：时间、天气、室内外、氛围与光线描述，产出可直接生图的场景提示。典型：老城区雨夜巷子的氛围图。",
+      "produces": [
+        "场景提示词",
+        "气氛描述"
+      ],
+      "consumes": [
+        "剧本场景"
+      ]
     },
     {
       "id": "R5-shots",
@@ -145,7 +224,17 @@
       "parent": "video-studio",
       "url": "https://github.com/joost/ai-camera-shots",
       "install": "随 ZYX 仓库内置，安装器自动复制",
-      "notes": "MIT 上游，commit 326478f；五决策/34 镜/运镜/转场/9:16/镜头清单；内置以开箱可用，UPSTREAM.md 记录同步方式。"
+      "notes": "MIT 上游，commit 326478f；五决策/34 镜/运镜/转场/9:16/镜头清单；内置以开箱可用，UPSTREAM.md 记录同步方式。",
+      "required_in": [],
+      "keywords": "特写 大特写 过肩 近景 中景 全景 景别 镜头语言 转场 分镜 怎么拍 什么镜头 转场 怎么切 切镜 竖屏 竖版 竖构图",
+      "card": "镜头语言与分镜：景别（特写/近景/全景）、转场（跳切/叠化）、镜头表怎么写。不做机位调度。典型：特写和过肩镜头什么时候用、这段该跳切还是叠化。",
+      "produces": [
+        "镜头表",
+        "转场说明"
+      ],
+      "consumes": [
+        "剧本初稿"
+      ]
     },
     {
       "id": "R5-director",
@@ -156,7 +245,17 @@
       "parent": "video-studio",
       "url": null,
       "install": "随 ZYX 仓库内置，安装器自动复制",
-      "notes": "中文导演层：12 情绪×六维处方、8 beat 配镜、正反打/180°/竖屏 9:16/分镜表/提示词四查；框架重组自 joost/ai-camera-shots 与 Rylaispirit/cinematic-video-prompt-skill（MIT）。"
+      "notes": "中文导演层：12 情绪×六维处方、8 beat 配镜、正反打/180°/竖屏 9:16/分镜表/提示词四查；框架重组自 joost/ai-camera-shots 与 Rylaispirit/cinematic-video-prompt-skill（MIT）。",
+      "required_in": [],
+      "keywords": "机位 运镜 跟拍 低机位 构图 这场戏怎么拍 镜头调度 定场 空镜 走位 构图 这场戏怎么拍",
+      "card": "导演层面的机位、运镜与构图：这场戏怎么拍、机位怎么摆、低机位跟拍怎么设计。典型：这场戏的机位怎么设计、定场镜头怎么构图。",
+      "produces": [
+        "机位图",
+        "运镜说明"
+      ],
+      "consumes": [
+        "剧本初稿"
+      ]
     },
     {
       "id": "R5-fight",
@@ -167,7 +266,15 @@
       "parent": "video-studio",
       "url": null,
       "install": "随 ZYX 仓库内置，安装器自动复制",
-      "notes": "武侠/格斗/枪战/追逐分镜镜头与 AI 提示词。"
+      "notes": "武侠/格斗/枪战/追逐分镜镜头与 AI 提示词。",
+      "required_in": [],
+      "card": "动作与打斗戏分镜：武侠、现代格斗、枪战、追逐的动作节奏与镜头切分。典型：楼梯间近身打斗怎么分镜。",
+      "produces": [
+        "打斗分镜"
+      ],
+      "consumes": [
+        "剧本初稿"
+      ]
     },
     {
       "id": "R5-emotion",
@@ -178,7 +285,10 @@
       "parent": "video-studio",
       "url": null,
       "install": "随 ZYX 仓库内置，安装器自动复制",
-      "notes": "真实自然面部表情视频/情绪变化/眼神嘴角呼吸眨眼参数。"
+      "notes": "真实自然面部表情视频/情绪变化/眼神嘴角呼吸眨眼参数。",
+      "required_in": [],
+      "keywords": "微表情 眼神 哭 半秒 表情 面部 嘴角 眨眼 呼吸 情绪变化",
+      "card": "微表情与面部表演控制：眼神、嘴角、呼吸、眨眼、哭之前的细节，避免 AI 塑料脸。典型：他忍着不哭那段面部怎么演。"
     },
     {
       "id": "R5-pipeline",
@@ -189,7 +299,18 @@
       "parent": "video-studio",
       "url": null,
       "install": "随 ZYX 仓库内置，安装器自动复制",
-      "notes": "剧本拆分/分镜表/提示词批量生成/生成/配音配乐/剪辑合成。"
+      "notes": "剧本拆分/分镜表/提示词批量生成/生成/配音配乐/剪辑合成。",
+      "required_in": [],
+      "card": "漫剧与短剧全流程 SOP：从剧本到成片的六步、分镜表模板、批量生产排期。典型：一部漫剧的六步流程怎么排、分镜表几列。",
+      "produces": [
+        "分镜表",
+        "排期表"
+      ],
+      "consumes": [
+        "剧本初稿",
+        "人设卡",
+        "场景提示词"
+      ]
     },
     {
       "id": "R6",
@@ -200,7 +321,17 @@
       "parent": null,
       "url": null,
       "install": "随 ZYX 仓库内置，安装器自动复制",
-      "notes": "负反馈显性化为规则、小样本迭代 + 回归测试。"
+      "notes": "负反馈显性化为规则、小样本迭代 + 回归测试。",
+      "required_in": [],
+      "keywords": "重做一版 再改一版 改一版 不满意 节奏太慢 节奏太快 二次迭代 已经生成 返工 回炉",
+      "card": "对已有产物做二次迭代：不满意、节奏不对、重做一版，用负反馈把小样本判断变成可判定规则。典型：这条片子节奏太慢，重做一版。",
+      "produces": [
+        "迭代后产物",
+        "判定规则"
+      ],
+      "consumes": [
+        "任意产物"
+      ]
     },
     {
       "id": "R7",
@@ -211,7 +342,10 @@
       "parent": null,
       "url": null,
       "install": "随 ZYX 仓库内置，安装器自动复制",
-      "notes": "raw/ 只读 → wiki/ 编译的长期知识库；支持挂载已有 Obsidian 库；单写锁禁并行；lint 巡检；git 同步接口预留；豆包 personal agent 适配（where/brief、~/Doubao/wiki 默认根、上传打包）；跨宿主 context 卡；Look Gate 视觉验收。"
+      "notes": "raw/ 只读 → wiki/ 编译的长期知识库；支持挂载已有 Obsidian 库；单写锁禁并行；lint 巡检；git 同步接口预留；豆包 personal agent 适配（where/brief、~/Doubao/wiki 默认根、上传打包）；跨宿主 context 卡；Look Gate 视觉验收。",
+      "required_in": [],
+      "keywords": "能问 存文章 整站文章 检索 编译 摄入 归档 长期累积 反复摄入 Obsidian 读书笔记库 挂载 不动目录",
+      "card": "长期知识库：把文章、书、转写摄入成可累积的 Wiki，并回答库里关于某个主题有什么结论。典型：把这篇文章存进我的笔记库。"
     },
     {
       "id": "DARWIN",
@@ -222,7 +356,10 @@
       "parent": null,
       "url": "https://github.com/alchaincyf/darwin-skill",
       "install": "git clone https://github.com/alchaincyf/darwin-skill",
-      "notes": "压测行为验证本体；shared/darwin 只引用其口径，不内嵌本体。"
+      "notes": "压测行为验证本体；shared/darwin 只引用其口径，不内嵌本体。",
+      "keywords": "压测 行为验证 对抗测试 极端输入",
+      "required_in": [],
+      "pin": null
     },
     {
       "id": "R8",
@@ -233,7 +370,12 @@
       "parent": null,
       "url": null,
       "install": "随 ZYX 仓库内置，安装器自动复制",
-      "notes": "四维加权总控：资格预筛（代码三向核对/事件扫描/一字板可买性/流动性/连板位置）→ 资金规模适配（单笔≥3000元、单笔风险≤2%、整手约束、本金<2万禁打板）→ 状态判权重 → 一致性校验（共振需位置校验：情绪≥85 按顶部处理）→ 七道闸门 → 仓位映射 → 到日到时段执行方案；闸门命中只出观察清单不给价位；score.py 支持 --overheated（闸门2）/ --locked-limit-up（闸门6）/ --event-driven（闸门7），并对情绪≥85 的四维共振标注「顶部共振」；references 含 failure-cases（FC-001/FC-002）、capital-survival、buyability-and-matching。"
+      "notes": "四维加权总控：资格预筛（代码三向核对/事件扫描/一字板可买性/流动性/连板位置）→ 资金规模适配（单笔≥3000元、单笔风险≤2%、整手约束、本金<2万禁打板）→ 状态判权重 → 一致性校验（共振需位置校验：情绪≥85 按顶部处理）→ 七道闸门 → 仓位映射 → 到日到时段执行方案；闸门命中只出观察清单不给价位；score.py 支持 --overheated（闸门2）/ --locked-limit-up（闸门6）/ --event-driven（闸门7），并对情绪≥85 的四维共振标注「顶部共振」；references 含 failure-cases（FC-001/FC-002）、capital-survival、buyability-and-matching。",
+      "required_in": [],
+      "hub": true,
+      "hub_note": "聚合/总控层：子技能被命中时，入口应回到本层统一编排",
+      "keywords": "本金 资金规模 新手 仓位 买哪只 几点买 什么时候卖 该不该割 四维 共振 闸门 波段 超短线 空仓 轻仓 半仓 加仓 减仓 重仓 该不该买 几成",
+      "card": "A 股 2–4 周波段的四维总控：情绪偏好、市场风口、资金流向、技术结构分别打分后加权，给可执行方案，含闸门与一票否决。典型：八万本金拿两周买哪个方向、明天该不该割肉。"
     },
     {
       "id": "R8-sentiment",
@@ -244,7 +386,9 @@
       "parent": "ashare-four-dim-decision",
       "url": null,
       "install": "随 ZYX 仓库内置，安装器自动复制",
-      "notes": "情绪八项打分、周期五阶段、风格偏好矩阵、拐点预警。"
+      "notes": "情绪八项打分、周期五阶段、风格偏好矩阵、拐点预警。",
+      "required_in": [],
+      "card": "量化市场情绪温度与周期阶段：赚钱效应、连板高度、接力意愿、风格偏好。典型：今天涨停五十多家明天还能不能接。"
     },
     {
       "id": "R8-theme",
@@ -255,7 +399,9 @@
       "parent": "ashare-four-dim-decision",
       "url": null,
       "install": "随 ZYX 仓库内置，安装器自动复制",
-      "notes": "板块强度打分、题材生命周期五段、持续性四问、风口→个股卡位映射。"
+      "notes": "板块强度打分、题材生命周期五段、持续性四问、风口→个股卡位映射。",
+      "required_in": [],
+      "card": "识别主线题材与生命周期（萌芽/发酵/高潮/分歧/退潮），判断扩散度、拥挤度、龙头卡位。典型：这个题材还有二波吗、这波算力还能追吗。"
     },
     {
       "id": "R8-flow",
@@ -266,7 +412,9 @@
       "parent": "ashare-four-dim-decision",
       "url": null,
       "install": "随 ZYX 仓库内置，安装器自动复制",
-      "notes": "六层资金口径、暗盘资金六类信号、主力成本区、真伪四象限。"
+      "notes": "六层资金口径、暗盘资金六类信号、主力成本区、真伪四象限。",
+      "required_in": [],
+      "card": "追踪资金流向真伪：主力大单、龙虎榜席位、沪深港通、两融、ETF 申赎、大宗折溢价。典型：这票龙虎榜有没有一线游资。"
     },
     {
       "id": "R8-tech",
@@ -277,7 +425,9 @@
       "parent": "ashare-four-dim-decision",
       "url": null,
       "install": "随 ZYX 仓库内置，安装器自动复制",
-      "notes": "三周期框架、七项打分、四个关键价位、风险收益比校验。"
+      "notes": "三周期框架、七项打分、四个关键价位、风险收益比校验。",
+      "required_in": [],
+      "card": "技术结构：周线定方向、日线定波段、均线排列、量价、MACD 背离、形态颈线、筹码峰。典型：它周线还在 60 周线上方吗。"
     },
     {
       "id": "R9",
@@ -293,7 +443,162 @@
         "from": "assets/canon-r6-look",
         "to": "presets",
         "note": "素材是用户资产，放仓库 assets/；安装时镜像进技能目录供运行时读"
-      }
+      },
+      "required_in": [],
+      "card": "影像 Look 与色彩：LUT、机内直出预设、仿某款胶片或机身的色调。典型：调成富士 Pro Neg 那种色调、做成 LUT。"
+    },
+    {
+      "id": "R10",
+      "route": "本机资源库（网站收藏清单）",
+      "dir": "library",
+      "source": "internal",
+      "required_in": [],
+      "parent": null,
+      "url": null,
+      "install": "随 ZYX 仓库内置在 skills/zyx/library，不单独安装",
+      "notes": "清单式收藏：分类 + 域名 + 一句话定位 + 使用场景 + 授权提示；不抓取、不镜像、不存页面副本。由 route.py 以伪文档纳入路由。",
+      "keywords": "网站库 收藏网站 书签 资源清单 摄影网站 把这几个站收进库 收进库 收录 加站 收藏夹 站点清单 网址库 硬盘 本地文件 字体 素材库 资源库 文件都在哪 列个索引 整理成清单 收藏的网站 文件夹 放在哪 路径 目录 下载的",
+      "card": "本机资源库：硬盘上的文件、字体、素材、收藏的网站清单，回答在哪、有哪些。不做内容提炼。典型：我硬盘里那批字体在哪、把收藏的图库列个清单。"
+    },
+    {
+      "id": "R11",
+      "route": "抖音账号运营（作品/评论/竞品/分身）",
+      "dir": "douyin-ops",
+      "source": "bundled",
+      "required": false,
+      "parent": null,
+      "url": null,
+      "install": "随 ZYX 仓库内置，安装器自动复制",
+      "notes": "走抖音开放平台官方 OpenAPI，需用户自备 client_key/client_secret 并在控制台申请能力（作品列表、作品数据、评论管理；搜索与分身另申请）。依赖仅 Python 3.8+ 标准库，无需 pip。写操作默认 dry-run、带查重/每日配额/熔断/审计；未获授权的能力返回 28001018 时只提示申请，不做绕过。",
+      "required_in": [],
+      "keywords": "互动率 人设 作品 分身 合规 违禁词 违规词 敏感词 限流词 同行 周报 回评 复盘 完播 完播率 对标 抖音 拆解 播放 播放量 文案 标题 涨粉 私信 竞品 粉丝 评论 诊断 账号数据 选题",
+      "card": "抖音账号运营：作品数据、评论区运营、竞品/同行拆解、分身托管；写操作默认 dry-run 并要求确认。典型：我最近 10 条视频完播率怎么样、同行一般发什么、评论区帮我拟回复。",
+      "produces": [
+        "数据周报",
+        "竞品报告"
+      ],
+      "consumes": [
+        "作品链接"
+      ]
+    },
+    {
+      "id": "R12",
+      "route": "小说悲情对撞（虐点与结局编排）",
+      "dir": "tragedy-collision",
+      "source": "local",
+      "required": false,
+      "parent": null,
+      "url": null,
+      "install": "ZYX local/ 私有覆盖层（安装器不覆盖、更新器不触碰）",
+      "notes": "痛感 = 锚点 × 剥夺 × 贴脸 × 未结算。十五种对撞配方、三档剂量、12 问质检；只做小说与长文层，影视分镜/短剧钩子分别交 R5 子技能。",
+      "required_in": [],
+      "keywords": "虐 虐点 虐文 刀子 刀 意难平 破防 悲剧 悲情 催泪 看哭 泪点 BE 写死 便当 发刀 群像 全员 清算 结局 悲剧结局 写惨 死得惨 角色怎么死 谁先死 不够痛 后劲 遗作 高潮 反转 留白",
+      "card": "小说悲情对撞：把人物最在乎的东西和最残忍的剥夺正面相撞，编排谁先死、谁活下来、结局怎么留白。典型：这版结局不够痛怎么加势能、群像清算谁先死。",
+      "produces": [
+        "撞点表",
+        "结局编排"
+      ],
+      "consumes": [
+        "人物表",
+        "故事大纲",
+        "高潮段落"
+      ]
+    },
+    {
+      "id": "R13",
+      "route": "视觉抽离重构借鉴法（高级模仿与骨架迁移）",
+      "dir": "visual-abstraction-rebuild",
+      "source": "local",
+      "required": false,
+      "parent": null,
+      "url": null,
+      "install": "ZYX local/ 私有覆盖层（安装器不覆盖、更新器不触碰）",
+      "notes": "两步法：先用控制变量减法测试剥出「拿掉就垮」的底层骨架（构图/光影/节奏/结构关系），再全量替换颜色、造型、场景、文案等表层素材完成重构；支持视频、文案、跨领域迁移。只讲创作规律，不做像素级复制、洗稿或版权规避，商用授权自行确认。",
+      "required_in": [],
+      "keywords": "抄 模仿 借鉴 抄袭 洗稿 换皮 改了还是像 一眼看出 拆解参考图 好在哪 核心吸引力 抽离 骨架 重构 二创 翻拍 风格迁移 参考拆解 爆款结构 构图拆解 节奏拆解 形式抄袭 底层规律 素材替换 去同质化 撞款 相似度",
+      "card": "视觉/内容抽离重构：把参考图或爆款拆成可替换表层与不可缺骨架，再换全新题材素材重做，避免改色换衣式低级抄袭。典型：这张图到底好在哪、怎么借鉴才不被看出来、换了元素还是像怎么办。",
+      "produces": [
+        "骨架拆解卡",
+        "重构方案",
+        "原创性质检清单"
+      ],
+      "consumes": [
+        "参考图/参考视频",
+        "待拆解文案或脚本",
+        "重构目标题材"
+      ]
+    },
+    {
+      "id": "R14",
+      "route": "多 AI 助手协作（agent-cast，本机外部 CLI 工具层）",
+      "dir": "agent-cast",
+      "source": "local",
+      "required": false,
+      "parent": null,
+      "url": "https://github.com/KKKKhazix/khazix-skills/tree/main/agent-cast",
+      "install": "已从上游 khazix-skills 仓库子目录拷贝到 ZYX local/agent-cast（monorepo 子目录，更新需重新拉取拷贝；安装器/更新器不触碰 local/）。使用前提：本机已安装并登录要调用的 AI CLI（Codex/Claude/Gemini/Antigravity/OpenCode 等 15 种），首次运行 cast.py setup 自动扫描，配置在 ~/.config/agent-cast/，不存密钥。",
+      "notes": "卡神（KKKKhazix）agent-cast，MIT。和 R0 pinky 同类的工具执行层，不产出可安装 Skill。五场景：plan 独立出方案、review 看方案、work 派活（独立干净副本+验收合并）、check 审未提交改动、ask 随口问；支持多模型并行、防递归、干净目录检查、失败冷却。主助手负责核实与拍板；只读约束是提示词+事后比对而非系统级隔离，不审来历不明的外部代码；写操作/合并/提交仍需用户确认。",
+      "required_in": [],
+      "keywords": "GPT 让GPT审 让GPT看看 Claude Gemini Codex 另一个模型 另一个AI 其他模型 其他AI 别的模型 别的AI 多个模型 两个模型 几个模型 多模型 多AI 模型协作 多助手 一起看 一起出方案 独立出一份 各出各的 交叉验证 审代码 审改动 code review 代码审查 派活 交给另一个 问问别的模型 问问Gemini 对比模型意见 agent-cast cast 调用外部AI CLI Antigravity OpenCode Kimi Code Qwen",
+      "card": "调用本机已安装的其他 AI 命令行（GPT/Claude/Gemini/Codex 等）协作：独立出方案、挑漏洞看方案、派一块活、审未提交代码改动、随口问意见；主助手核实后拍板。典型：让 GPT 也独立出一份、让 Gemini 审下刚才的改动、这块交给 Codex 做。",
+      "produces": [
+        "外部模型方案/意见",
+        "代码审查结果",
+        "子任务改动（独立副本，待验收合并）"
+      ],
+      "consumes": [
+        "待评审方案或代码改动",
+        "边界清晰的可执行子任务",
+        "要咨询的具体问题"
+      ]
+    },
+    {
+      "id": "R15",
+      "route": "视频配乐（看画面写原创 BGM 并合成成片）",
+      "dir": "jiaweisiji-video-bgm",
+      "source": "local",
+      "required": false,
+      "parent": null,
+      "url": "https://github.com/Warrickchenxin/jiaweisiji-video-bgm",
+      "install": "已从上游仓库拷入 ZYX local/jiaweisiji-video-bgm（安装器不覆盖、更新器不触碰）。运行前需一次性安装渲染引擎 music-skill 与约 1.5–2 GB 音色库（CC0），见 local/jiaweisiji-video-bgm/references/setup.md；脚本用 ~/.music-skill/.venv/bin/python 运行，另需 ffmpeg 与 fluidsynth。",
+      "notes": "第三方 Skill（MIT）。画面驱动配乐：先 analyze.py 抽帧与剪辑点，再从 11 份曲风配方里推荐曲风、出配乐表，用户确认后写谱渲染、对拍体检、合成成片；音乐为原创，乐器只用真实采样。不写旋律时不做纯 AI 作曲，不做商用曲库检索/推荐，也不是音频转文字或降噪工具。",
+      "required_in": [],
+      "keywords": "BGM 配乐 背景音乐 配个乐 卡点 卡拍 对拍 对点 踩点 曲风 Lo-fi lofi bossa nova 波萨诺瓦 民谣 新古典 neoclassical 摇滚 funk 合成器浪潮 synthwave 芯片音乐 chiptune 史诗管弦 暗黑氛围 口播底乐 配一段音乐 给视频配乐 写一段音乐 原创配乐 成片 混音 音量 压人声 旋律 和弦 编曲 谱子 写谱 速度 BPM 剪辑点",
+      "card": "给一段视频配原创 BGM：看懂剪辑点与情绪，推荐曲风并出配乐表，用户确认后用真实乐器采样写谱、渲染、对拍合成成片。典型：给这段 Vlog 配一段 Lo-fi、口播视频要个不抢人声的底乐。",
+      "produces": [
+        "配乐表（速度/段落/对点/口播处理）",
+        "原创配乐 master.wav",
+        "带 BGM 的成片 mp4",
+        "对拍与峰值体检报告"
+      ],
+      "consumes": [
+        "待配乐的视频素材",
+        "指定或待推荐的曲风",
+        "口播/人声区间信息"
+      ]
+    },
+    {
+      "id": "R16",
+      "route": "摄影天气参谋（出片窗口 / 云海日出星空雾凇）",
+      "dir": "photo-weather-scout",
+      "source": "local",
+      "required": false,
+      "parent": null,
+      "url": null,
+      "install": "ZYX local/ 私有覆盖层（安装器不覆盖、更新器不触碰）；纯检索与判据型技能，无外部依赖。",
+      "notes": "为出片负责的山地气象+天文+地理决策：多源逐小时预报、海拔与降水相态修正、云顶高度/逆温/湿度/风判云海，日出日落蓝调黄金时刻与月相，倒推到达与撤离时间，安全否决、预约交通提醒与备选日期。不回答无拍摄目的的普通气温降水查询，不做导航、影视分镜或调色；预报有时效与模式分歧，不承诺云海/日出必然出现，不替代官方预警、景区与交管管制。",
+      "required_in": [],
+      "keywords": "摄影天气 拍照天气 出片 出片率 能不能拍到 拍得到 适合拍照吗 适合摄影 拍摄条件 云海 日出 日落 朝霞 晚霞 霞光 星空 银河 星轨 月相 观星 雾凇 雪景 云顶高度 能见度 逆温 几点去 几点到 最佳拍摄时间 拍摄窗口 光线时段 蓝调时刻 黄金时刻 机位天气 山顶温度 山地天气 天气改期 备选日期",
+      "card": "摄影出片天气参谋：综合降水、云量云高、风、湿度、海拔气温与日出日落月相，判断云海、日出霞光、星空、雾凇的概率，给拍摄日的到达与撤离时段、光线窗口、备选题材、安全红线和改期日期。典型：上山拍日出能不能看到云海、周末几点到等光线、拍银河的云量月相合不合适。",
+      "produces": [
+        "摄影天气决策卡（Go/可赌/No-Go + 分时段窗口）",
+        "备选日期与装备/预约/交通清单"
+      ],
+      "consumes": [
+        "拍摄地、日期与题材",
+        "出发交通、徒步耗时与装备约束",
+        "天气预报、天文与景区管制信息"
+      ]
     }
   ],
   "retired": [
@@ -303,5 +608,42 @@
       "since": "1.9.0",
       "note": "人物库改名 zhenliu 后的旧目录；触发词与 zhenliu 完全相同，共存会互抢路由。安装器会自动移出并备份。"
     }
-  ]
+  ],
+  "profiles": {
+    "minimal": {
+      "label": "仅路由薄壳 + 内置技能",
+      "description": "不装任何外部蒸馏器；R1/R2/R3/R4 请求会明确提示缺哪个依赖。"
+    },
+    "content": {
+      "label": "内容蒸馏",
+      "description": "minimal + 女娲/大师/仓颉（含 zhenliu 库推荐）。",
+      "requires": [
+        "R1",
+        "R2",
+        "R3"
+      ]
+    },
+    "invest": {
+      "label": "投资研究",
+      "description": "minimal + R8 四维决策全家桶（内置，默认已装）。",
+      "requires": [
+        "R8"
+      ]
+    },
+    "all": {
+      "label": "全部",
+      "description": "所有外部蒸馏器与压测底座。",
+      "requires": [
+        "R1",
+        "R2",
+        "R3",
+        "R4"
+      ]
+    }
+  },
+  "default_profile": "minimal",
+  "overlay": {
+    "dir": "local",
+    "note": "用户私有覆盖层：放自己的路由补充、私有技能与本地化配置。安装器不覆盖、更新器不触碰、doctor 会读取；可整体 git ignore。"
+  }
 }

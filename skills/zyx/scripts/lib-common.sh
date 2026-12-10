@@ -25,7 +25,13 @@ _common_load_host_dirs() {
 
 # find_local <dir> → 打印第一个含 SKILL.md 的本地路径；找不到返回 1
 find_local() {
-  local dir="$1" base
+  local dir="$1" base local_dir
+  # 私有覆盖层 zyx/local/<dir> 优先，与 route.py 的 local/ 扫描保持同一事实源
+  local_dir="$SCRIPT_DIR/../local/$dir"
+  if [ -f "$local_dir/SKILL.md" ]; then
+    (cd "$local_dir" && pwd)
+    return 0
+  fi
   for base in "${HOST_DIRS[@]}"; do
     [ -f "$base/$dir/SKILL.md" ] && { echo "$base/$dir"; return 0; }
   done

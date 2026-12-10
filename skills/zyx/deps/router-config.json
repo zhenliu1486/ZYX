@@ -1,0 +1,11 @@
+{
+  "band_high": 80,
+  "band_low": 60,
+  "margin_warn": 0.15,
+  "min_score": 0.8,
+  "dropoff": 0.35,
+  "overlap": 0.6,
+  "hub_boost": 1.25,
+  "hub_yield": 0.6,
+  "note": "路由调参集中在这里，改完跑 route-eval + route-stability + route-calibrate 三项再看结论。band_low 调低会让更多请求直接执行（校准显示 40–59 桶实际命中约 64%，偏保守）。"
+}

@@ -1,0 +1,135 @@
+{
+  "generated_at": "2026-12-06T16:45:35",
+  "entries": {
+    "ai-camera-shots": {
+      "desc_sha": "4578a8e4ea0f",
+      "card_sha": "681b52241864",
+      "checked_at": "2026-12-06T16:45:35"
+    },
+    "ashare-capital-flow": {
+      "desc_sha": "50eb5f61a340",
+      "card_sha": "e9913d2878d2",
+      "checked_at": "2026-12-06T16:45:35"
+    },
+    "ashare-four-dim-decision": {
+      "desc_sha": "756bc227952a",
+      "card_sha": "87f02fcaa26d",
+      "checked_at": "2026-12-06T16:45:35"
+    },
+    "ashare-sentiment-cycle": {
+      "desc_sha": "2cda48466a5e",
+      "card_sha": "7c341ca57d07",
+      "checked_at": "2026-12-06T16:45:35"
+    },
+    "ashare-technical-structure": {
+      "desc_sha": "64c4ef864cad",
+      "card_sha": "1990bdb4e696",
+      "checked_at": "2026-12-06T16:45:35"
+    },
+    "ashare-theme-wind": {
+      "desc_sha": "803ea47711f9",
+      "card_sha": "6c306a118318",
+      "checked_at": "2026-12-06T16:45:35"
+    },
+    "cangjie-skill": {
+      "desc_sha": null,
+      "card_sha": "f41a87b3c655",
+      "note": "not installed"
+    },
+    "cinematic-fight-direction": {
+      "desc_sha": "b4f02e2b383f",
+      "card_sha": "a3cf8b3a7a80",
+      "checked_at": "2026-12-06T16:45:35"
+    },
+    "dbs": {
+      "desc_sha": null,
+      "card_sha": "b946661daa0b",
+      "note": "not installed"
+    },
+    "director-camera-composition": {
+      "desc_sha": "00e00996f868",
+      "card_sha": "1b896a8875bf",
+      "checked_at": "2026-12-06T16:45:35"
+    },
+    "douyin-ops": {
+      "desc_sha": "ef4b239b44f8",
+      "card_sha": "0deba21bbb15",
+      "checked_at": "2026-12-06T16:45:35"
+    },
+    "f2r-feedback-iteration": {
+      "desc_sha": "7e95d8dbb18e",
+      "card_sha": "b2e7fc64713b",
+      "checked_at": "2026-12-06T16:45:35"
+    },
+    "library": {
+      "desc_sha": null,
+      "card_sha": "5c01998f08f4",
+      "note": "not installed"
+    },
+    "look-preset-lab": {
+      "desc_sha": "ecc383de0078",
+      "card_sha": "31ec4105a8ad",
+      "checked_at": "2026-12-06T16:45:35"
+    },
+    "manju-character-library": {
+      "desc_sha": "3fd8048388a7",
+      "card_sha": "59bc8e94e53b",
+      "checked_at": "2026-12-06T16:45:35"
+    },
+    "manju-production-pipeline": {
+      "desc_sha": "efd00db8b629",
+      "card_sha": "bea1496d3db2",
+      "checked_at": "2026-12-06T16:45:35"
+    },
+    "manju-scene-library": {
+      "desc_sha": "9234c57b0c44",
+      "card_sha": "785d1bd85208",
+      "checked_at": "2026-12-06T16:45:35"
+    },
+    "master-skill": {
+      "desc_sha": null,
+      "card_sha": "18b5f4bf7a47",
+      "note": "not installed"
+    },
+    "micro-expression-video": {
+      "desc_sha": "4dd450517301",
+      "card_sha": "7d16fab6779d",
+      "checked_at": "2026-12-06T16:45:35"
+    },
+    "nuwa-skill": {
+      "desc_sha": null,
+      "card_sha": "8cd5b29f6329",
+      "note": "not installed"
+    },
+    "pinky": {
+      "desc_sha": "c5f9a8ca540f",
+      "card_sha": "4ebb1a29188a",
+      "checked_at": "2026-12-06T16:45:35"
+    },
+    "screenplay-development": {
+      "desc_sha": "b08c77f05982",
+      "card_sha": "05be8933a2a2",
+      "checked_at": "2026-12-06T16:45:35"
+    },
+    "short-drama-screenwriter": {
+      "desc_sha": "17c309ae48b0",
+      "card_sha": "28e80088726f",
+      "checked_at": "2026-12-06T16:45:35"
+    },
+    "video-studio": {
+      "desc_sha": "6bdefeeb5a59",
+      "card_sha": "1ef10e5b6c8d",
+      "checked_at": "2026-12-06T16:45:35"
+    },
+    "wiki-vault": {
+      "desc_sha": "334fd328ea0d",
+      "card_sha": "03a5561b900a",
+      "checked_at": "2026-12-06T16:45:35"
+    },
+    "zhenliu": {
+      "desc_sha": null,
+      "card_sha": "7c48cabc0d2b",
+      "note": "not installed"
+    }
+  }
+}

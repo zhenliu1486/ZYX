@@ -1,0 +1,12 @@
+{"id": "A31", "query": "这几家中药股哪家主力在悄悄建仓", "expect": ["ashare-capital-flow"], "forbid": [], "note": "资金流留出"}
+{"id": "A32", "query": "大盘缩量，明天该空仓还是轻仓", "expect": ["ashare-four-dim-decision"], "forbid": [], "note": "仓位决策"}
+{"id": "A33", "query": "这个题材还有二波吗", "expect": ["ashare-theme-wind"], "forbid": [], "note": "题材二波"}
+{"id": "A34", "query": "我拍的是竖屏，主角转头那个镜头怎么切", "expect": ["ai-camera-shots"], "forbid": [], "note": "转场"}
+{"id": "A35", "query": "帮我想个第3集的狗血反转", "expect": ["short-drama-screenwriter"], "forbid": [], "note": "短剧反转"}
+{"id": "A36", "query": "主角在废墟里的定场镜头怎么构图", "expect": ["director-camera-composition"], "forbid": [], "note": "构图"}
+{"id": "A37", "query": "他忍着不哭那段，面部怎么演", "expect": ["micro-expression-video"], "forbid": [], "note": "微表情留出"}
+{"id": "A38", "query": "把我微信收藏里的文章都存到库里", "expect": ["wiki-vault"], "forbid": [], "note": "入库"}
+{"id": "A39", "query": "我下载的那堆 LUT 放在哪个文件夹", "expect": ["library"], "forbid": [], "note": "文件位置 vs LUT"}
+{"id": "A40", "query": "抖音那条置顶视频的评论帮我回一下", "expect": ["douyin-ops"], "forbid": [], "note": "评论"}
+{"id": "A41", "query": "帮我把这段录音里的杂音去掉", "expect": [], "forbid": [], "note": "无匹配：音频"}
+{"id": "A42", "query": "把这张图里的文字识别出来", "expect": [], "forbid": [], "note": "无匹配：OCR"}

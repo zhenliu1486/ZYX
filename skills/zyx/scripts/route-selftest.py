@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""route-selftest.py — 验证 route.sh 的十一类路由映射与路径解析。
+"""route-selftest.py — 验证 route.sh 的十二类路由映射与路径解析。
 
 用临时目录伪造每个蒸馏器的 SKILL.md，通过环境变量覆盖路径，逐条断言：
 - 返回码为 0；
@@ -29,6 +29,7 @@ CASES = [
     ("wiki", "wiki-vault", "WIKI_VAULT_DIR"),
     ("invest", "ashare-four-dim-decision", "ASHARE_DECISION_DIR"),
     ("look", "look-preset-lab", "LOOK_PRESET_DIR"),
+    ("douyin", "douyin-ops", "DOUYIN_OPS_DIR"),
 ]
 
 
@@ -70,7 +71,24 @@ def main() -> int:
         else:
             failed.append(f"library: rc={p.returncode} out={p.stdout!r} err={p.stderr!r}")
 
-    total = len(CASES) + 2
+        # 语义卡覆盖：索引里的每个技能都该有 5 条以上真实问法，否则向量层对它无效
+        import json as _json
+        utt_file = HERE.parent / "deps" / "utterances.json"
+        idx = subprocess.run([sys.executable, str(HERE / "route.py"), "--list"],
+                             capture_output=True, text=True, timeout=60)
+        dirs = {ln.split()[1] for ln in idx.stdout.splitlines()
+                if len(ln.split()) >= 2 and (ln.split()[0].startswith("R") or ln.split()[0] == "-")}
+        utt = {}
+        if utt_file.exists():
+            utt = _json.load(open(utt_file, encoding="utf-8"))
+        thin = [d for d in dirs if len([u for u in utt.get(d, []) if isinstance(u, str)]) < 5]
+        if not thin:
+            passed += 1
+            print(f"✅ 语义卡覆盖 → {len(dirs)} 个技能均 ≥5 条问法")
+        else:
+            failed.append(f"语义卡过薄（<5 条）：{', '.join(sorted(thin))}")
+
+    total = len(CASES) + 3
     if failed:
         print(f"\n❌ route 自测失败：{passed}/{total}", file=sys.stderr)
         for item in failed:

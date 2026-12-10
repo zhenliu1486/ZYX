@@ -1,6 +1,240 @@
+## 1.25.0 — 新增 R16 摄影天气参谋（photo-weather-scout）
+
+把「为出片负责的山地气象 + 天文决策」沉淀为私有覆盖层技能：多源天气、海拔与降水相态修正、云海/霞光/雾凇/星空判据，输出 Go/可赌/No-Go、分时段到达与撤离窗口、备选日期和安全红线。
+
+### 加
+- `local/photo-weather-scout/`：`SKILL.md` + `references/field-guide.md`（判据阈值、数据源、决策卡模板、太子尖实战范例）。
+- `deps/manifest.json` 注册 R16（source=local，含 card/keywords/produces/consumes）；`references/routing-table.md` 加判定行、路径行与四条边界裁决（纯天气 / 导航 / 影视分镜 / 机位收藏）；`SKILL.md` 技能表、高频信号与领域闸门同步；评测加 E55–E58、对抗 A31–A32。
+
+### 修复
+- `route.py` 领域外闸门新增「无拍摄目的的交通导航」（自驾/高速/车程/地铁/换乘等），`IN_SCOPE_HINT` 增加摄影目的词豁免；「自驾去拍日出」这类混合意图仍走 R16，纯路线查询正确弃权（A32）。
+
+### 结果
+- 基础集 49 条、对抗集 32 条 Hit@1=100%，probe 9/9，禁用命中 0。
+
+## 1.24.0 — 接入 R15 视频配乐（jiaweisiji-video-bgm）
+
+把第三方配乐 Skill `jiaweisiji-video-bgm`（MIT，Warrickchenxin）纳入私有覆盖层与路由：给已剪好的视频配原创 BGM，看画面定曲风、按剪辑点定速度、渲染后逐个校验误差。
+
+### 加
+- `local/jiaweisiji-video-bgm/`：完整拷入上游（SKILL.md、11 份曲风配方 `genres/`、逐曲风样例 `examples/`、9 个脚本、安装与写谱速查）。只改一处：`genres/voice-bed.md` 里的脚本相对路径写成 `../scripts/voice_duck.py`，让仓库自身的完整性检查按「相对当前文件」解析不再误报。
+- 注册：`deps/manifest.json` 新增 `R15`（source=local，安进 `local/` 私有覆盖层，安装器不覆盖、更新器不触碰；含 card/keywords/produces/consumes）；`references/routing-table.md` 加判定行、路径行与三条冲突裁决（配乐 vs 内容生产 / 抖音运营与产物迭代 / 影像 Look）；`deps/utterances.json` 补 6 条问法原型；`evals/routing-cases.jsonl` 补 E52–E54。
+- `SKILL.md` 技能清单与高频信号加入 R15；版本 1.23.0 → 1.24.0，`manifest.zyx_version` 同步对齐（原本停在 1.20.1）。
+
+### 路由口径
+- 素材已剪好、只缺音乐 → R15；要改分镜、重排镜头节奏 → R5。画面与音乐对不上时给「重剪 or 换速度」两个选项，不擅自改片。
+- 曲风与配乐表都要用户确认后才渲染；这是上游的硬规则，本层不代确认。
+
+### 结果
+- 路由：5 条新问法全部 Hit@1（86 / 86 / 89 / 88 / 88）；边界用例「这条片子的分镜怎么排」仍回 R5，「调成胶片色」仍回 R9。
+- 回归：基础集 45 条 100%，对抗集 30 条 100%，probe 9/9，禁用命中 0。
+- 完整性：`check-integrity.py local/jiaweisiji-video-bgm` 通过（15 个 md，无悬空引用）。
+
+## 1.20.1 — 新增 R12 悲情对撞（小说虐点与结局编排）
+
+从一段「最X的得到最反X的结局」的写作经验，蒸馏成一个可执行的小说/长文方法 Skill，并挂进 ZYX 路由。
+
+### 加
+- `local/tragedy-collision/SKILL.md`：核心公式「痛感 = 锚点 × 剥夺 × 贴脸 × 未结算」，五道工序、十五种对撞配方、三档剂量、10 条反模式、12 问质检、输出模板。
+  - `references/recipes.md`：十五条配方的锚点写法、剥夺落点与「写坏的样子」。
+  - `evals/pressure-cases.md`：5 条 Darwin 式可判定压测。
+- 注册：`deps/manifest.json` 新增 `R12`（source=local，安进 `local/` 私有覆盖层，安装与更新都不覆盖）；`references/routing-table.md` 加判定行、路径行与三条冲突裁决；`deps/utterances.json` 补 6 条问法原型；`evals/routing-cases.jsonl` 补 E42–E45。
+- `SKILL.md` 结构总览、Step 1c 分流、Step 3 转发说明同步加入 R12。
+
+### 结果
+- 路由：4 条新问法全部 Hit@1（96 / 84 / 92 / 84）；边界用例「机位怎么摆」仍回 `director-camera-composition`，「三秒抓人」仍回 `short-drama-screenwriter`。
+- 回归：基础集 36 条 100%，对抗集 30 条 100%，probe 9/9，禁用命中 0。
+- 完整性：`check-integrity.py local/tragedy-collision` 通过（3 个 md，无悬空引用）。
+
+## 1.20.0 — 用真实场景反查：四个真 bug + probe 守卫
+
+不再盲目调参，改为**拿真实使用的话去撞**，撞出来的问题才修。
+
+### 修
+1. **量词碎片污染**：`个镜`/`条视`/`部片` 这类跨词边界 bigram 在查询侧丢弃（文档侧保留，避免误伤"条件/组织"）。
+   - 修前："帮我调一下这个镜头的景别" → manju-production-pipeline 8.50 抢走 ai-camera-shots 8.43（只赢一个碎片词）。
+   - 修后：ai-camera-shots 第一，置信度 61 可直接执行。
+2. **douyin-ops 认不出"同行"**：最常用的竞品场景原来**完全无候选**。补 keywords（同行/对标/拆解/标题/播放/诊断/复盘/私信/回评）+ 卡片正文 + 别名。
+3. **数据诊断错位**："昨天那条视频播得不好是不是标题问题" 原来落到 micro-expression-video。补词后回 douyin-ops，置信度 87。
+4. **疑问虚词**：`为什`/`么不`/`别人`/`咋` 不参与打分。"别人的号一条能爆几十万，我这为什么不行" 从 director-camera-composition 回到 douyin-ops。
+
+### 加
+- `evals/routing-probe.jsonl`：9 条真实探测（先失败、后修、留作守卫）。`route-eval.py --suite probe` 永远返回 0——只报告退化，不参与达标，理由写在 SKILL.md 5e。
+- `verify-all.sh` 扩到 12 项。
+
+### 结果
+- probe 9/9；基础集 100%；对抗集 100%；分差中位数 0.711 → 0.745（词表更干净，区分度反而略升）。
+- 无召回退化、无禁用命中、校准与稳定性不变。
+
+### 运维
+工作副本从 `/tmp/ZYX` 迁到项目目录 `ZYX/`：`/tmp` 会被清理，之前每轮都要从安装副本重建一次仓库、重打 11 项体检脚本。这不是代码问题，是"工作放在会被删的地方"。
+
+## 1.19.0 — 路由遥测默认开启
+
+v1.18 之后最该解决的问题不是再调一次参，而是**没有真实数据**：`route-log.jsonl` 一直是空的，所有评测都在我自己出的题上自转（D 组就是这么被我调成第二个自己的）。
+
+### 加
+- `route.py` 默认写 `state/route-log.jsonl`；新增 `--no-log`、`--src`、环境变量 `ZYX_ROUTE_LOG=0/1`。
+- 日志字段补齐：`top1`（之前 route-mine 读它但没人写，一直是 None）、`candidates` 前 3、`semantic_top`、`ms`、`src`、`v`。
+- 轮转：单文件超 5MB 自动改名 `.1`，不会无限长。
+- 批量脚本（route-eval / route-stability / route-calibrate）内部一律加 `--no-log`，评测题不会污染真实数据。
+- `route.sh` 调用时自动打 `src=skill`，区分"技能触发"与"人手敲"。
+- `scripts/route-log.py`：概览（条数/跨度/低置信占比/无候选占比/来源/去向分布/置信度分布），`--top N` 列最常被追问的原话，`--clear` 备份后清空；发现 `src=eval` 直接告警说明有脚本漏了 `--no-log`。
+
+### 隐私边界
+只记 query、候选、置信度、去向、耗时。不记上下文、文件、身份。`--no-log` 或环境变量可整机关闭。
+
+### 为什么这是重要的一版
+前面所有版本都在改进"路由器本身"；这一版开始积累"路由器面对的真实世界"。
+
+## 1.18.0 — 语义卡：用"问法原型"替换整卡向量
+
+v1.17 的向量层打不满，问题不在模型，在**喂给模型的文本**：整张技能卡是说明书口吻（"用于……的场景"），用户的问法不是那个味道。这一版改成给每个技能写问法。
+
+### 加
+- `deps/utterances.json`：22 个技能 × 5–8 条真实问法（写的时候不参考任何评测集）。
+- `route-rerank.py`：`vector_scores` 优先用「该技能问法向量平均 = 原型」，无原型才退回整卡；缓存键加 `u:`/`c:` 前缀区分；`ZYX_NO_UTTER=1` 可强制退回整卡做对照。
+- `scripts/route-proto-eval.py`：纯语义检索评测（不掺 BM25、不掺追问），`--mode proto|card` 直接对比。
+- `route.py --semantic`：低置信时从"给一个建议"改为**给语义 top3 候选**（因为 hit@3 有 91%，让人挑一句比猜一条靠谱）；全库重排（`--force`），JSON 增 `semantic_top`。
+- `route-selftest.py`：新增"语义卡覆盖"检查，索引里任何技能问法 <5 条即失败。
+
+### 实测（纯语义检索，第一次跑就是这个数）
+| 组 | 整卡 hit@1 / @3 | 原型 hit@1 / @3 |
+|---|---|---|
+| D（18，已调参） | 55.6% / 94.4% | 55.6% / 88.9% |
+| E（11，全新） | 27.3% / 63.6% | **54.5% / 90.9%** |
+
+- E 组 hit@1 翻倍（27.3% → 54.5%），hit@3 63.6% → 90.9%。
+- D 组持平，说明提升不是"认识题目"带来的。
+- 试过原型中心化（减去全库均值，alpha 0.2–0.8）压共性：**没用**，D 反而掉，已放弃。
+
+### 边界
+top1 停在 54%，剩下的错集中在近似技能对（ai-camera-shots vs director-camera-composition、"洗盘 vs 真跌"该给 technical 却给了 capital-flow）。这些不是向量能分的，是定义粒度问题——继续调参只会把 E 组调成第二个 D 组。所以到此为止，用 top3 交给人。
+
+## 1.17.0 — 第二层语义重排（实验性，附实测边界）
+
+目标是突破 BM25 的 50–60% 天花板。结论先说：**部分突破，但没有想象中多。**
+
+### 加
+- `deps/concepts.json` + `route-rerank.py --backend lexical`：概念层重排（概念覆盖 0.55 + 卡片覆盖 0.25 + 字符 3-gram 0.20，与 BM25 绝对归一后按 0.45/0.55 融合）。零依赖。
+- `semantic.py` + `route-rerank.py --backend vector`：本地 bge-small-zh-v1.5 量化 ONNX（23MB，onnxruntime + tokenizers，无 torch），技能卡向量缓存到 `state/embed-cache.json`。模型放 `~/.zyx-models/`，不进仓库。
+- `route.py --semantic`：只在置信度 <70 时触发第二层，输出"语义层建议"，不自动改判。
+- 新增两组验收集：`routing-vector-holdout.jsonl`（D，20 条）、`routing-rerank-holdout.jsonl`（E，12 条，写完后首次运行）。
+- 评测口径修正：无 expect 的用例必须"真的没有候选"才算弃权正确，`conf<60 但有候选` 判错（之前这条一直在虚增分数）。
+
+### 实测
+| 组 | BM25 | 概念层 | 向量层 |
+|---|---|---|---|
+| D（20，概念表按它写） | 60% | 95% | 80% |
+| E（12，写完才建） | 42% | — | 50% |
+
+- **D 的 95% 不算泛化**：概念表是照着 D 写的。
+- **E 的 50% 才是真相**：换了说法，概念层与向量层都没能明显超过 BM25。
+- 三个不利条件叠加：22 个技能的极小库、23MB 量化小模型、80–120 字短卡片。
+- 因此 `--semantic` 默认关闭，仅作低置信时的参考。
+
+### 下一步（写在前面，避免又走回加词表）
+把技能卡扩成"语义卡"：每个技能 5–8 条**真实用户问法**，向量取平均作为该技能的原型。问法从 `route-log.jsonl` 积累，不从评测集抄。
+## 1.16.0 — 防腐烂与可观测（不提升精度）
+
+本版不加能力、不调词表，只做三件事：让卡片不过期、让调参可追踪、把"泛化天花板"测出来。
+
+### 加
+- `card-drift.py` + `deps/cards.lock.json`：卡片指纹（上游 name+description 哈希 + 卡片哈希）。
+  上游描述变更报 `upstream`，卡片改过没更新基线报 `card`；`--update` 重建基线。已接入 `verify-all`。
+- `case-expand.py`：把用例扩成口语变体（前后缀 + 同义替换），产出 `candidates-*.jsonl`，
+  默认 `status=candidate`，人工确认语义后才进正式评测集。本次生成 498 条候选。
+- `deps/router-config.json` + `route.py --show-config`：分档阈值（80/60）、让位系数（0.60）、
+  `min_score`/`dropoff`/`overlap` 全部可配，不再散落在常量里。
+
+### 评测结论（重要）
+- 新增第三组全新留出集 `routing-holdout-3.jsonl`（12 条，从未参与调参），首次运行 **6/12**。
+  其中 1 条（"我手上那点钱，这两天进还是等"）弃权是对的——太模糊，该追问。
+- 把几组数字并排看：对抗集（调过参）100%、两组旧留出集 83–100%、全新留出集 50%。
+  **结论：这套 BM25 路由的真实泛化水平约 50–60%，与怎么调词表无关。**
+  技能卡能补一部分（旧留出集从 58% 提到 83–100%），但补不了"整句没有一个标准词"的表达。
+- 因此 v1.17 的语义重排从"可选优化"升级为"必要项"；在此之前，50–60% 的模糊请求应走追问档，
+  而不是假装能路由。
+## 1.15.0 — 路由可信度工程（对抗集 / 稳定性 / 校准 / 技能卡）
+
+这一版不加新技能，只解决一个问题：**原来的 100% 命中是假的**。基础集饱和后，任何改动都保持 100%，
+等于失去了判断"改好还是改坏"的能力。本版把评测拆成两套并补三项指标，再用技能卡把泛化补回来。
+
+### 修
+- `updater.sh` 的 ahead 判定：浅克隆下 `rev-list origin/branch..HEAD` 会把基线提交算成"本地领先"
+  （实测误判 2 个），导致装完就永不更新。改为先 `fetch --unshallow`，再用
+  `rev-list --count HEAD --not --remotes`。两种场景实测：有本地定制 → 跳过；干净镜像 → 正常快进。
+- `route.py` 虚词表漏了"只有/没有/有没/多少/为什么/明天"等功能词，导致 matched 凑数、精度闸门失效
+  （H2 曾被 theme 以"有没/没有"抢走）。
+
+### 加
+- **对抗集** `evals/routing-adversarial.jsonl`（30 条近似技能对）+ 两组**留出集**
+  （`routing-holdout-adversarial.jsonl` 12 条、`routing-holdout-2.jsonl` 12 条）。
+  `route-eval.py` 支持 `--suite`，并输出"可分辨度"（top1/top2 相对分差）与低分差计数。
+- **变体稳定性** `route-stability.py`：口语化、同义替换、加噪声三种扰动，测 top1 不变率。
+- **置信度校准** `route-calibrate.py`：分桶命中率 + ECE；无候选按"弃权"单列，不混进 0 分桶。
+- **技能卡**：manifest 每个技能 80–120 字 `card`，权重×2 参与打分；聚合层只用卡片当索引面。
+  效果：对抗集分差中位数 0.65 → 0.83，低分差 5 → 0；留出集 58% → 100% / 83%。
+- **黑话表** `deps/aliases.json` + `route-mine.py`：从 route-log 挖低置信原话，人工确认后录入；
+  打分前只追加不替换，保留原字面信号。
+- **产物交接** `scripts/handoff.py` + manifest `produces`/`consumes`：多技能协作的最小契约。
+- **聚合层让位** `hub_yield()`：子技能分数达到 hub 的 60% 且命中 ≥2 个词时置顶子技能；
+  问"整体/统筹/仓位"时豁免。
+- **领域外闸门**：翻译/写代码/天气/订票/OCR 等直接弃权，不再硬塞一个影视技能。
+- **依赖锁**：`state/deps-lock.json` 记录每个 git 依赖的实际 HEAD；manifest 支持 `pin` 并对偏差提示。
+- **`local/` 默认进索引**：私有技能不再需要额外参数。
+- **`conflict-lint --all-hosts`**：只读扫描宿主全部 81 个技能，只报涉及 ZYX 的冲突，并给裁决建议。
+
+### 文档
+- SKILL.md 新增「5b. 评测口径」：四套用例各回答什么问题、读数三个注意点（基础集饱和、留出集只能测一次、卡片优于堆词）。
 # Changelog
 
 本文件记录 zyx 总调度台的版本变更。版本号遵循 SemVer（MAJOR.MINOR.PATCH）。
+
+## 1.14.0 — 2026-12-06
+
+主题：把「路由说明书」改成「能打分、能回归、能被评测」的路由层。
+
+### 新增 · 语义路由打分器 `scripts/route.py`
+- BM25（name×3 + description + SKILL.md 正文，k1=1.4/b=0.72）+ 专精度加权 + 最小集收敛（`minScore`/`dropoff`/`maxSkills`/重叠去重）。
+- 中文按字 bigram、英文按词；虚词与口语填充词过滤；单命中词 + 低分的候选直接丢弃（"今天天气怎么样"不再被硬塞进场景库）。
+- 10 条规则先验：书名号、`某人的视角`、`人名+视角`、`扮演/模仿`、抖音平台词、A 股交易词、影视制作词、影像色彩词、知识库、网站收藏、蒸馏成技能、拆书、行业打法。
+- 置信度 0–100（绝对强度 0.6 + 与第二名差距 0.4），分档 ≥80 直接走 / 60–79 告知后走 / <60 追问；没有可用候选时置信度封顶 40。
+- 聚合层（R5/R8）加权 1.25，并把子技能正文并入自己的路由面；`--include-missing` 用清单 route/keywords/notes 为未安装的外部蒸馏器建占位候选（评测与"该装哪个"用）。
+- `route.sh` 保留原 14 个类别快通道，新增 `--auto "<原话>"` 与打分 flag 透传。
+
+### 新增 · 可执行的路由回归 `scripts/route-eval.py` + `evals/routing-cases.jsonl`
+- 41 条真实原话用例（含 5 条留出集），实际调用 route.py，输出 Hit@1 / Hit@3 / 禁用命中，默认阈值 85% / 90%，不达标退出码 1。
+- 目标技能未安装时跳过并计数（不把"装了什么"混进路由质量）。
+- 当前结果：本机已装技能 27/27 Hit@1；含未安装技能全量 41/41；未参与调参的 5 条留出集 5/5 Hit@1。
+
+### 新增 · 冲突体检 `scripts/conflict-lint.py`
+- 描述 TF-IDF 余弦 ≥ 0.55 报警；同一段 ≥3 字触发语出现在两个技能里也报警（当前抓到 `镜头语言`、`这场戏怎么拍` 在 R5 聚合层与子技能间重复）。
+
+### 变更 · 更新器不再丢本地提交（重要）
+- `updater.sh` 新增"本地领先远端"前置拦截：`origin/branch..HEAD` 有提交就跳过并记日志，`reset --hard` 只保留给"干净 + 无本地提交 + 浅克隆"的镜像式安装。
+- 起因：1.13 及以前，用户把本地定制 commit 上去后工作区变干净，一旦上游分叉，周检会 `reset --hard` 抹掉该 commit，只留一个 HEAD SHA。
+
+### 变更 · 安装档位与 doctor
+- `deps/manifest.json` 新增 `profiles`（minimal/content/invest/all）与 `default_profile: minimal`；`required` 改为 `required_in` 列表；新增 `R10 library` 登记（`source: internal`）与 `overlay` 说明。
+- `doctor.sh --profile <名>`：只有当前档位要求的依赖缺失才判 ❌，其余为 ℹ；只装薄壳不再被判"未就绪"。新增第 14 节（路由回归 + 冲突体检）与第 15 节（私有覆盖层）。
+- `deps.py` 新增 `profiles` / `default-profile` 子命令，依赖行第 4 字段改为 required_in。
+
+### 变更 · 入口描述重写
+- `SKILL.md` 的 description 从"十几类触发词堆在句尾"改为"第一句说何时使用 + 触发词前置 + 结尾说边界"，长度 638 → 约 420 字符（宿主描述预算有限，截断先砍句尾）。
+- Step 1 拆成 1a 打分 / 1b 置信度分档 / 1c 分流；新增 `local/` 私有覆盖层与路由遥测 `state/route-log.jsonl`。
+
+## 1.13.0 — 2026-12-06
+
+### 新增 · R11 `douyin-ops` 抖音账号运营路由
+起因：抖音官方 CLI 在 12-03 上线后一天内把评论、搜索、投稿、观看历史、AI 分身等能力砍掉（47 条命令降到 9 条），并同步收窄了服务端授权范围。要让 agent 继续做评论运营、竞品分析和分身托管，只能走开放平台的官方 OpenAPI 按能力申请，而不是复刻被下线的命令。
+
+- 新增 `skills/douyin-ops/`：`SKILL.md` + `references/`（auth / content / comment / analytics / avatar / compliance / endpoints）+ `scripts/dyclient.py`（鉴权、token 自动刷新、持久化令牌桶频控、审计）+ `scripts/dy.py`（8 组命令）+ `templates/`。仅依赖 Python 3.8+ 标准库。
+- 写操作三层保护：默认 dry-run（`--yes` 才发）、评论查重 + 敏感话题转人工 + 每日配额、`ops freeze` 熔断开关；每次调用写 `~/.douyin-ops/audit/<日期>.jsonl`。
+- 竞品与选题走本地样本库（`comp import/analyze`），不批量抓取；播放/完播走创作者中心导出（`analytics import`），不伪造成接口能力。
+- `zyx` 路由：新增 R11 判定信号与边界；`references/routing-table.md` 新增 R11 行、路径解析与 `$DOUYIN_OPS_DIR`；`deps/manifest.json` 登记 R11（bundled，可选）。
+- `README.md` 路由一览与目录树补 R11；`evals/routing-cases.md` 新增 E17（正常评论运营）、E18（批量/跨账号请求的降级与拒绝）。
+- 红线：不逆向官方 CLI、不绕过频控与能力审批、不批量评论他人作品、不抓取他人全量评论；返回 `28001018` 只给申请指引。
 
 ## 1.12.2 — 2026-11-30
 
