@@ -1,6 +1,6 @@
 # ZYX
 
-> ZYX 是一个 Agent Skill 总调度台，不是单个 Skill，而是 **19 个技能的多技能包**。仓库根目录的 `SKILL.md` 是安装器 `zyx-installer`，不是 ZYX 本体；它负责取仓库并运行 `bootstrap.sh`。
+> ZYX 是一个 Agent Skill 总调度台，不是单个 Skill，而是 **24 个内置技能 + zyx 路由壳的多技能包**。仓库根目录的 `SKILL.md` 是安装器 `zyx-installer`，不是 ZYX 本体；它负责取仓库并运行 `bootstrap.sh`。
 
 ## 一句话安装
 
@@ -26,7 +26,7 @@ curl -fsSL https://raw.githubusercontent.com/zhenliu1486/ZYX/main/bootstrap.sh |
 npx skills add zhenliu1486/ZYX -g -y
 ```
 
-不同版本可能只装根级 `zyx-installer`；装完再跑 `bootstrap.sh` 确保 19 个技能完整。
+不同版本可能只装根级 `zyx-installer`；装完再跑 `bootstrap.sh` 确保全部内置技能完整。
 
 ## 仓库
 
@@ -43,7 +43,7 @@ npx skills add zhenliu1486/ZYX -g -y
 2. 如果没有仓库但能执行终端/网络：`git clone --depth 1 https://github.com/zhenliu1486/ZYX.git ~/.zyx/src && bash ~/.zyx/src/bootstrap.sh`。
 3. 如果只能上传、不能执行：让用户下载 `dist/doubao/zyx-installer.zip` 并上传到豆包「我的技能 → 上传技能」；上传后说「帮我安装 zyx」。
 4. 如果只能浏览网页：读 `INSTALL.md`，把固定命令交给用户执行；**不要编造安装成功**。
-5. 不要把 ZYX 当作单个 `SKILL.md` 手动复制；它包含 19 个技能，必须通过安装器复制整个 `skills/` 树。
+5. 不要把 ZYX 当作单个 `SKILL.md` 手动复制；它包含 20+ 个技能，必须通过安装器复制整个 `skills/` 树。
 
 豆包官方自定义技能走「上传根级 `SKILL.md` 的包/文件夹」；公开上架需企业资质与平台审核。不要承诺“所有豆包用户只发一句话就自动从 GitHub 装好”。
 

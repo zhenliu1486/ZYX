@@ -1,10 +1,10 @@
 ---
 name: zyx-installer
-description: 安装 ZYX 调度台（zhenliu1486/ZYX）多技能包。当用户说「帮我安装 zyx 这个 skill」「安装 ZYX」「部署 zyx 到本地」「把 zyx 装进豆包 / Claude Code / Codex」时使用。这是安装器，不是 ZYX 本体；它会取仓库并安装 19 个技能（18 个内置技能 + R0 Pinky 手机操作）。
+description: 安装 ZYX 调度台（zhenliu1486/ZYX）多技能包。当用户说「帮我安装 zyx 这个 skill」「安装 ZYX」「部署 zyx 到本地」「把 zyx 装进豆包 / Claude Code / Codex」时使用。这是安装器，不是 ZYX 本体；它会取仓库并安装 24 个内置技能与 zyx 路由壳（含 R0 Pinky 手机操作、影视/投资/摄影天气/视频配乐/多 AI 协作等），外部蒸馏器等依赖按需可选安装。
 license: MIT
 metadata:
   author: "ZYX"
-  version: "1.9.0"
+  version: "1.26.0"
   repository: "https://github.com/zhenliu1486/ZYX"
   install_command: "curl -fsSL https://raw.githubusercontent.com/zhenliu1486/ZYX/main/bootstrap.sh | bash"
 allowed-tools: Bash, Read, WebFetch
@@ -12,7 +12,7 @@ allowed-tools: Bash, Read, WebFetch
 
 # ZYX Installer · 一句话安装入口
 
-ZYX 不是单个技能，而是 **19 个技能的多技能包**：1 个路由薄壳 `zyx` + R5 影视制作 10 个技能（聚合层 + 9 个子技能）+ R6 迭代器 + R7 知识库 + R8 投资决策 5 个技能 + R0 Pinky 手机操作。根目录这个 `SKILL.md` 只是安装入口，不是 ZYX 本体。
+ZYX 不是单个技能，而是 **24 个内置技能 + 1 个路由薄壳 `zyx` 的多技能包**，覆盖影视/短剧/漫剧制作、A 股投资决策、内容蒸馏、知识库、摄影天气与影像调色、视频配乐、多 AI 协作、抖音运营等；完整清单以 `skills/zyx/deps/manifest.json` 为准。根目录这个 `SKILL.md` 只是安装入口，不是 ZYX 本体。
 
 ## 先判断：当前有没有仓库
 
@@ -86,6 +86,6 @@ bash "$HOME/.zyx/src/skills/zyx/scripts/doctor.sh" --full
 
 ## 边界
 
-- 不要把这 19 个技能逐个复制；`bootstrap.sh` 会按 `skills/zyx/deps/manifest.json` 统一处理。
+- 不要把这 24 个内置技能逐个手动复制；`bootstrap.sh` 会按 `skills/zyx/deps/manifest.json` 统一处理。
 - 不要在用户没有授权时 push、打 tag、发 Release；安装只需要本地写。
 - 不要声称“豆包聊天里一句话就能自动从 GitHub 安装所有用户”。豆包官方自定义技能走「上传根级 `SKILL.md` 的包/文件夹」；公开上架需企业资质与平台审核。这个根级 `SKILL.md` 是为了让支持根级技能的宿主/上传器能找到入口，不改变豆包的审核规则。

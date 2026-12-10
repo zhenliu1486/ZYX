@@ -1,6 +1,6 @@
 # 安装 ZYX
 
-ZYX 是 **19 个技能的多技能包**，不是单个 `SKILL.md`。仓库根目录的 `SKILL.md`（`name: zyx-installer`）只是安装入口；真正技能在 `skills/` 下。
+ZYX 是 **24 个内置技能 + zyx 路由壳的多技能包**，不是单个 `SKILL.md`。仓库根目录的 `SKILL.md`（`name: zyx-installer`）只是安装入口；真正技能在 `skills/` 下。
 
 ## 一句话安装（推荐，完整安装）
 
@@ -54,7 +54,7 @@ bash bootstrap.sh --dir ~/.claude/skills
 npx skills add zhenliu1486/ZYX -g -y
 ```
 
-不同 Skills CLI 版本对多技能仓库的识别不一样：有的只装根级 `zyx-installer`，有的能递归 `skills/`。**无论它装了什么，最后都建议再跑一次 `bootstrap.sh`**，确保 19 个技能与外部依赖完整。
+不同 Skills CLI 版本对多技能仓库的识别不一样：有的只装根级 `zyx-installer`，有的能递归 `skills/`。**无论它装了什么，最后都建议再跑一次 `bootstrap.sh`**，确保全部内置技能（当前 24 个）与外部依赖完整。
 
 支持根级 `SKILL.md` 的宿主/上传器会看到 `zyx-installer`，它会在安装后取仓库并运行 `bootstrap.sh`。这提高了“AI 自己找到入口”的概率，但它不是豆包公开市场的替代品。
 
@@ -68,7 +68,7 @@ npx skills add zhenliu1486/ZYX -g -y
 2. 豆包 PC →「技能 · 连接器 · 伙伴」→「我的技能」→「上传技能」→ 拖入 zip；
 3. 新开对话，说「帮我安装 zyx」。
 
-这个 zip 是安装器，不是 ZYX 本体；它会读取包内的 `repo/` 离线安装 19 个技能。若豆包不允许执行 shell，就只能在有终端的环境跑上面的一行命令，或让管理员把 ZYX 上架到企业技能库。
+这个 zip 是安装器，不是 ZYX 本体；它会读取包内的 `repo/` 离线安装全部内置技能（当前 24 个）。若豆包不允许执行 shell，就只能在有终端的环境跑上面的一行命令，或让管理员把 ZYX 上架到企业技能库。
 
 ### 路径 B：公开上架（所有豆包用户可见）
 
@@ -95,7 +95,7 @@ bash scripts/package-doubao-public.sh
 
 ## 为什么以前“找不到”
 
-- ZYX 是 19 个技能的多技能仓库，旧版根目录没有 `SKILL.md`；
+- ZYX 是含 20+ 内置技能的多技能仓库，旧版根目录没有 `SKILL.md`；
 - 旧 README 只写了 `bash scripts/install.sh`，前提是已经 clone；
 - 豆包技能安装器只认根级 `SKILL.md` 的单个技能包，不会递归找 `skills/`；
 - GitHub 搜索 “zyx” 会撞上大量同名项目，仓库没有安装入口关键词。
