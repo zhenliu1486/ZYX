@@ -30,3 +30,4 @@
 {"id": "A30", "query": "帮我把这份合同翻译成英文", "expect": [], "forbid": [], "note": "无匹配"}
 {"id": "A31", "query": "明天杭州会下雨吗，气温几度，要不要加件外套", "expect": [], "forbid": ["photo-weather-scout"], "note": "无拍摄目的的普通天气/穿衣，不进 R16（A29 同类守卫）"}
 {"id": "A32", "query": "太子尖自驾走哪条高速过去，大概要开几个小时", "expect": [], "forbid": ["photo-weather-scout"], "note": "路线导航不是摄影天气决策；R16 只在天气影响拍摄/安全时给时段与改期"}
+{"id": "A33", "query": "太子尖附近有什么好吃的餐厅和农家乐，顺便帮我订下酒店", "expect": [], "forbid": ["photo-weather-scout"], "note": "无拍摄目的的美食/住宿推荐与预订不进 R16（拍美食、为出片安排住宿等有摄影目的时豁免）"}

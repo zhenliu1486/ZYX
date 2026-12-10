@@ -5,7 +5,7 @@ license: MIT
 compatibility: 兼容 Claude Code / Codex / OpenClaw / Hermes / Kiro / Cline 等 Agent Skills 标准宿主；外部蒸馏器需同机安装，R0/R14 另需对应桌面端或 CLI。
 metadata:
   author: "ZYX"
-  version: "1.26.0"
+  version: "1.27.0"
   layer: "1-router"
   schema: "agentskills.io"
 allowed-tools: Read, Write, Edit, Bash, WebSearch, WebFetch
@@ -38,7 +38,7 @@ allowed-tools: Read, Write, Edit, Bash, WebSearch, WebFetch
 | R13 | `visual-abstraction-rebuild` | 参考素材抽骨架→换表层重构；不做像素复制/洗稿/版权规避，不替代法律意见。 |
 | R14 | `agent-cast` | 调本机外部 AI CLI（GPT/Claude/Gemini 等）的工具层；入口 `agent-cast/cast.py`（与 zyx 同级），外部结论须核实，写入/合并/提交需用户确认，不审陌生恶意代码。 |
 | R15 | `jiaweisiji-video-bgm` | 给成品视频配原创 BGM：先看素材与剪辑点，推荐曲风并出配乐表，**曲风与配乐表都要用户确认后才渲染**；编曲只用真实采样，剪辑点误差 ≤ 50 ms，不做纯 AI 作曲/商用曲库检索。 |
-| R16 | `photo-weather-scout` | 实拍天气/天文/时段决策：云海、日出霞光、星空、雾凇的概率与到达/撤离时间、安全红线、备选日期；纯气温降水查询与路线导航不进，不做分镜。 |
+| R16 | `photo-weather-scout` | 实拍天气/天文/时段决策：云海、日出霞光、星空、雾凇的概率与到达/撤离时间、安全红线、备选日期；给地名/出行计划时拓展周边可拍点并分档比较、顺路串联；纯气温降水、无拍摄目的的吃住预订与路线导航不进，不做分镜，不推荐非法穿越。 |
 | 可选 | `darwin-skill` | Darwin 压测本体，`shared/darwin/` 只引口径。 |
 
 > 来源、安装命令、pin、子技能归属以 `deps/manifest.json` 为准；新增/改技能只改这一份清单和路由表。
@@ -64,7 +64,7 @@ python3 scripts/route.py "<用户原话>"          # 候选+分数+置信度；-
 
 - **裁决优先级**：`routing-table.md` 的边界与冲突规则 > 打分；冲突时以表为准，并把反例补进 `evals/routing-cases.jsonl`。
 - **领域闸门**：翻译、写通用代码、无拍摄目的的纯天气查询、订票、OCR 等明显不属于本路由领域时，无候选是设计行为，不要硬塞技能（为出片做的综合天气决策走 R16）。
-- **几个高频强信号**（完整表见路由表）：操作真机→R0；调外部 AI CLI→R14；查/加网站收藏→R10；抖音账号运营→R11；虐点结局→R12；参考图拆解/换皮还是像→R13；人物/书→先过 zhenliu；**给已剪好的视频配 BGM/配乐/卡点→R15**（要创作分镜、剧本、机位仍走 R5）；**去某地拍日出/云海/星空/雾凇前问天气、几点到、要不要改期→R16**（只问气温下不下雨、查自驾路线不进）。
+- **几个高频强信号**（完整表见路由表）：操作真机→R0；调外部 AI CLI→R14；查/加网站收藏→R10；抖音账号运营→R11；虐点结局→R12；参考图拆解/换皮还是像→R13；人物/书→先过 zhenliu；**给已剪好的视频配 BGM/配乐/卡点→R15**（要创作分镜、剧本、机位仍走 R5）；**去某地拍日出/云海/星空/雾凇前问天气、几点到、要不要改期→R16**（只问气温下不下雨、查自驾路线不进）；**到一地想找周边还有什么能拍、计划出行收集沿途机位与天气窗口→R16**（无拍摄目的的美食/住宿/门票预订、纯导航不进）。
 
 ### Step 2 · 解析路径
 按 `routing-table.md` 末尾「路径解析」找技能安装目录（环境变量→同级 skills 目录→各宿主目录）。**外部蒸馏器只引用路径，不复制进 zyx。**

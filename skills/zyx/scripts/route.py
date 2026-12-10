@@ -38,6 +38,7 @@ HUB_BOOST = 1.25  # 聚合层加权（R5 video-studio / R8 四维总控）
 OUT_OF_SCOPE = re.compile(
     r"(翻译|译成|英文邮件|写(个|段)?代码|python|sql|mysql|excel|表格公式|简历|"
     r"天气预报|下雨|气温|订机票|订酒店|外卖|快递|报销|"
+    r"美食|好吃的|餐厅|饭馆|农家乐|"
     r"怎么走|自驾|高速|导航|路线|车程|几公里|多少公里|几个小时|地铁|公交|换乘|"
     r"文字识别|识别.{0,6}文字|ocr|提取文字)", re.I)
 IN_SCOPE_HINT = re.compile(

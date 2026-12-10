@@ -56,3 +56,7 @@
 {"id": "E56", "query": "周六晚上想去山顶拍银河，云量、月相和能见度合适吗", "expect": ["photo-weather-scout"], "forbid": ["look-preset-lab"], "note": "R16 星空窗口与月相判断"}
 {"id": "E57", "query": "冬天拍雾凇是不是要等雨雪之后转晴，降温到几度比较稳", "expect": ["photo-weather-scout"], "forbid": ["tragedy-collision"], "note": "R16 雾凇气象条件；不是小说虐点"}
 {"id": "E58", "query": "帮我把这段雪山短片的分镜、运镜和机位设计出来", "expect": ["director-camera-composition"], "forbid": ["photo-weather-scout"], "note": "R5 导演层机位/运镜（同 E45）；R16 只管真实天气与拍摄时段，不设计镜头"}
+{"id": "E59", "query": "周末去太子尖拍日出，附近还有哪些山和机位可以一起安排", "expect": ["photo-weather-scout"], "forbid": ["video-studio"], "note": "R16 目的地周边拍摄地拓展"}
+{"id": "E60", "query": "打算下个月去川西玩五天，帮我把沿途值得拍照的地方和天气窗口理一下", "expect": ["photo-weather-scout"], "forbid": [], "note": "R16 多日出行的拍摄资源+天气窗口"}
+{"id": "E61", "query": "明天太子尖要是下大雨，周边有没有开车就能到、适合拍雨雾的替代点", "expect": ["photo-weather-scout"], "forbid": [], "note": "R16 同天气带就近替代"}
+{"id": "E62", "query": "临安冬天除了太子尖，还有哪里雾凇雪景比较稳，最好索道能上去不用爬", "expect": ["photo-weather-scout"], "forbid": [], "note": "R16 按题材与可达性拓展（大明山类成熟景区）"}
