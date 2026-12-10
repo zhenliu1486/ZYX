@@ -122,8 +122,13 @@ install_into() {
     src="$SKILLS_SRC/$name/"
     dest="$target/$name"
     if [ ! -d "$src" ]; then
-      echo "  ❌ $name 在清单里登记了，但仓库没有 skills/$name" >&2
-      FAILED+=("$name（清单有、仓库无）")
+      if [ "$name" = "zyx" ]; then
+        echo "  ❌ 核心 zyx 目录缺失：$src" >&2
+        FAILED+=("zyx（核心目录缺失）")
+      else
+        # 可选技能可能未公开/需授权而不在仓库；警告但不阻断其余技能。
+        echo "  ⚠️ 跳过 $name：仓库没有 skills/$name（可能是未公开的可选/私有技能）"
+      fi
       continue
     fi
     STAGE="$target/.zyx-stage-$name-$$"
@@ -134,9 +139,14 @@ install_into() {
     find "$STAGE" -name '*.pyc' -type f -delete 2>/dev/null || true
 
     if [ ! -f "$STAGE/SKILL.md" ]; then
-      # 清单登记了却没有入口文件：是真故障，记账后继续装其余技能，最后统一报错
-      echo "  ❌ $name 缺少 SKILL.md（清单已登记，属登记错误）" >&2
-      rm -rf "$STAGE"; STAGE=""; FAILED+=("$name（缺 SKILL.md）")
+      rm -rf "$STAGE"; STAGE=""
+      if [ "$name" = "zyx" ]; then
+        echo "  ❌ zyx 缺少 SKILL.md（核心损坏）" >&2
+        FAILED+=("zyx（缺 SKILL.md）")
+      else
+        # 可选技能打包/登记错误：跳过并保留已安装旧版，不拖垮整轮。
+        echo "  ⚠️ 跳过 $name：缺少 SKILL.md（登记或打包错误），已保留旧版"
+      fi
       continue
     fi
 

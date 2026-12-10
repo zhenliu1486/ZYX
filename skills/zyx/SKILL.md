@@ -5,7 +5,7 @@ license: MIT
 compatibility: 兼容 Claude Code / Codex / OpenClaw / Hermes / Kiro / Cline 等 Agent Skills 标准宿主；外部蒸馏器需同机安装，R0/R14 另需对应桌面端或 CLI。
 metadata:
   author: "ZYX"
-  version: "1.25.0"
+  version: "1.26.0"
   layer: "1-router"
   schema: "agentskills.io"
 allowed-tools: Read, Write, Edit, Bash, WebSearch, WebFetch
@@ -19,7 +19,7 @@ allowed-tools: Read, Write, Edit, Bash, WebSearch, WebFetch
 
 - `references/routing-table.md`：**判定信号、边界裁决、路径解析（路由权威）**；`references/artifact-layout.md`：产物目录；`references/session-naming.md`：会话标题。
 - `deps/manifest.json`：技能元数据、关键词、技能卡、依赖的**唯一事实源**；`scripts/route.py`：打分器（BM25+技能卡+规则先验）。
-- `local/`：私有技能与第三方工具（安装/更新不覆盖）；`library/`：网站清单；`shared/`：校验/质检/可信度/产物规范；`evals/`：路由用例；`state/`：本机运行态。
+- `local/`：本机私有覆盖（不随公开仓发布，如含个人路径的项目档案）；已发布技能在仓库 `skills/` 顶层、安装后与 `zyx/` 同级，由安装器统一复制更新；`library/`：网站清单；`shared/`：校验/质检/可信度/产物规范；`evals/`：路由用例；`state/`：本机运行态。
 
 | 编号 | 技能 | 角色（转发时的硬约束） |
 |---|---|---|
@@ -36,7 +36,7 @@ allowed-tools: Read, Write, Edit, Bash, WebSearch, WebFetch
 | R11 | `douyin-ops` | 抖音运营；官方 OpenAPI、默认 dry-run，评论先草稿后确认，缺能力只给申请指引。 |
 | R12 | `tragedy-collision` | 小说虐点/结局编排；只做文学层，分镜转 R5、返工转 R6；不写真实人物影射与可操作自伤细节。 |
 | R13 | `visual-abstraction-rebuild` | 参考素材抽骨架→换表层重构；不做像素复制/洗稿/版权规避，不替代法律意见。 |
-| R14 | `agent-cast` | 调本机外部 AI CLI（GPT/Claude/Gemini 等）的工具层；入口 `local/agent-cast/cast.py`，外部结论须核实，写入/合并/提交需用户确认，不审陌生恶意代码。 |
+| R14 | `agent-cast` | 调本机外部 AI CLI（GPT/Claude/Gemini 等）的工具层；入口 `agent-cast/cast.py`（与 zyx 同级），外部结论须核实，写入/合并/提交需用户确认，不审陌生恶意代码。 |
 | R15 | `jiaweisiji-video-bgm` | 给成品视频配原创 BGM：先看素材与剪辑点，推荐曲风并出配乐表，**曲风与配乐表都要用户确认后才渲染**；编曲只用真实采样，剪辑点误差 ≤ 50 ms，不做纯 AI 作曲/商用曲库检索。 |
 | R16 | `photo-weather-scout` | 实拍天气/天文/时段决策：云海、日出霞光、星空、雾凇的概率与到达/撤离时间、安全红线、备选日期；纯气温降水查询与路线导航不进，不做分镜。 |
 | 可选 | `darwin-skill` | Darwin 压测本体，`shared/darwin/` 只引口径。 |
@@ -99,4 +99,4 @@ python3 scripts/route-eval.py          # 改完路由表/卡片/词表后跑回�
 bash scripts/check-updates.sh          # 只读检查上游更新
 ```
 
-安装：把本目录放到任一宿主 skills 目录（如 `~/.agents/skills/zyx` 或 `~/.doubao/agent_mode/workspace/.user_skills/zyx`），外部依赖按 `deps/manifest.json` 安装；`local/` 不会被更新覆盖。评测口径、语义层、遥测、黑话挖掘、后台更新、全部脚本说明都在运维文档。
+安装：优先用仓库一键脚本（`curl -fsSL https://raw.githubusercontent.com/zhenliu1486/ZYX/main/bootstrap.sh | bash`），会把 `skills/` 下全部内置技能与本壳一起复制到宿主；手动安装时把 `zyx/` 与所需技能目录放到同一 skills 根。外部依赖按 `deps/manifest.json` 安装；私有 `local/` 不随更新覆盖，`skills/` 顶层内置技能由安装器对齐。评测口径、语义层、遥测、黑话挖掘、后台更新、全部脚本说明都在运维文档。

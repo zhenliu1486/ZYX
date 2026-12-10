@@ -171,11 +171,11 @@ zyx 自身目录下的 `library/`，存「值得反复打开的网站」清单�
 | R10 | `library/`（本层子目录，不需要路径解析） | 随仓库内置；路径 = `<zyx 目录>/library`，先读 `catalog.json`，再按分类读 `sites/` |
 | R11 | `douyin-ops` | 随仓库内置；入口 `<目录>/scripts/dy.py`，运行时数据在 `~/.douyin-ops/`（`$DOUYIN_OPS_HOME` 可覆盖） |
 | 可选 | `darwin-skill` | https://github.com/alchaincyf/darwin-skill（git，可选压测底座） |
-| R12 | `tragedy-collision` | 随 ZYX 私有覆盖层 `local/tragedy-collision`（安装器不覆盖、更新器不触碰） |
-| R13 | `visual-abstraction-rebuild` | 随 ZYX 私有覆盖层 `local/visual-abstraction-rebuild`（安装器不覆盖、更新器不触碰） |
-| R14 | `agent-cast` | 卡神 `KKKKhazix/khazix-skills`  monorepo 子目录 `agent-cast`，已拷入 `local/agent-cast`；上游更新需重新拉取拷贝。运行配置 `~/.config/agent-cast/` |
-| R15 | `jiaweisiji-video-bgm` | https://github.com/Warrickchenxin/jiaweisiji-video-bgm（MIT，第三方；已拷入 `local/jiaweisiji-video-bgm`，上游更新需重新拉取拷贝）。运行前先装渲染引擎 music-skill 与音色库，见 `../local/jiaweisiji-video-bgm/references/setup.md` |
-| R16 | `photo-weather-scout` | 随 ZYX 私有覆盖层 `local/photo-weather-scout`（纯检索 + 判据库，无外部依赖；安装器不覆盖、更新器不触碰） |
+| R12 | `tragedy-collision` | 随仓内置 `skills/tragedy-collision`（安装后与 `zyx/` 同级），一键安装自动复制 |
+| R13 | `visual-abstraction-rebuild` | 随仓内置 `skills/visual-abstraction-rebuild`（安装后同级）；亦可独立安装 github.com/zhenliu1486/visual-abstraction-rebuild |
+| R14 | `agent-cast` | 随仓内置 `skills/agent-cast`（MIT，数字生命卡兹克；源自 `KKKKhazix/khazix-skills` monorepo 子目录）。运行配置 `~/.config/agent-cast/`，需本机已装 AI CLI |
+| R15 | `jiaweisiji-video-bgm` | 随仓内置 `skills/jiaweisiji-video-bgm`（MIT，Warrickchenxin）。运行前先装渲染引擎 music-skill 与音色库，见技能内 `references/setup.md` |
+| R16 | `photo-weather-scout` | 随仓内置 `skills/photo-weather-scout`（纯检索 + 判据库，无外部依赖） |
 
 ## 4. 发布与远端动作边界
 

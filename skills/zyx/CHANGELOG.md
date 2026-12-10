@@ -1,3 +1,19 @@
+## 1.26.0 — R12–R16 转为随仓内置，一键安装开箱即用
+
+此前 R12–R16 只存在于作者本机 `local/` 覆盖层，clone 仓库或跑一键安装的人拿不到。本版把它们全部提升为 monorepo 顶层 `skills/<dir>`（`source=bundled`），`bootstrap.sh` / `install.sh` 会自动复制到所有宿主，无需手动拷贝。
+
+### 变更
+- R12 `tragedy-collision`、R13 `visual-abstraction-rebuild`、R14 `agent-cast`、R15 `jiaweisiji-video-bgm`、R16 `photo-weather-scout`：`source: local → bundled`，安装说明改为随仓路径；`references/routing-table.md` 与 `SKILL.md` 的路径口径从 `local/...` 改为 `skills/...`（安装后与 `zyx/` 同级）。
+- R11 `douyin-ops` 改为 `source=local`：它是需抖音开放平台凭证与授权的可选技能、未包含在公开仓库；此前标 bundled 会让安装器因 `skills/douyin-ops` 缺失而整体报错。
+- `install.sh` 容错：除核心 `zyx` 外，清单中的可选技能若缺目录或缺 `SKILL.md`，改为警告跳过并保留已装旧版，不再因一个可选技能中断整轮安装。
+
+### 合规与隐私
+- `agent-cast` 补上游 MIT LICENSE（Copyright (c) 2026 数字生命卡兹克，源自 KKKKhazix/khazix-skills）；R12/R13/R16 补 MIT（Copyright (c) 2026 ZYX）；R15 沿用 Warrickchenxin MIT。
+- 含本机绝对路径与个人仓库信息的 `f22-site` 等项目档案继续留在私有 `local/`，不随公开仓发布。
+
+### 验证
+- 全新 `install.sh --dir <临时目录>` 干跑：R12–R16 与其余内置技能全部落位、无 FAILED；安装后路由回归基础/对抗集保持 100%（详见本次提交说明）。
+
 ## 1.25.0 — 新增 R16 摄影天气参谋（photo-weather-scout）
 
 把「为出片负责的山地气象 + 天文决策」沉淀为私有覆盖层技能：多源天气、海拔与降水相态修正、云海/霞光/雾凇/星空判据，输出 Go/可赌/No-Go、分时段到达与撤离窗口、备选日期和安全红线。
